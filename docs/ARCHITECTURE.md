@@ -14,3 +14,11 @@ The More menu links to `/more/members`. The directory service uses server-only r
 ## Dashboard
 
 Active accounts may fetch only the individual `dashboard/home` summary. The dashboard never scans profiles or member listings. A local trusted refresh tool computes the counts from active account status records, published scores and published upcoming events. It selects only display fields for the rehearsal, announcement and scripture. Firestore rules deny client writes. Before live use, a trusted refresh process needs approval and verification of production indexes, quotas and refresh frequency. The emulated job is intentionally separate from the application bundle.
+
+## Music library
+
+The catalog combines a publication filter, optional category equality and a case-insensitive title prefix. The cursor uses the normalized title followed by document ID to handle duplicate titles. The directory and catalog share search and pagination controls. Search waits for 300 ms of idle typing. The composite indexes in firestore.indexes.json still need verification before any live use.
+
+Each page requests up to 11 records including lookahead, then joins up to ten IDs in one bounded query. Browsing the catalog retrieves matching favorite flags. Browsing Favorites pages by score ID and retrieves only still-published metadata. The trusted publisher must set `scoreId` to the document ID. Filtering on this indexed field lets Firestore exclude withdrawn scores without evaluating a direct lookup for each saved document path. An unpublished item can leave a page short or empty. Page navigation stays available. There is no persistent listener. For 100 simultaneous first page loads, budget up to 2,100 returned documents plus rule dependencies, minimum query charges and any applicable index reads. Each favorite toggle changes one document.
+
+Download status is read-only. A successful 200 response at `/offline/scores/{encodedScoreId}` in Cache Storage `cor-scores-v1-{encodedUid}` indicates local presence. A missing entry shows “Not downloaded” and blocked storage shows “Status unavailable”. The library never populates this cache or fetches media. Only synthetic test fixtures exercise a positive match. Media authorization, storage design, invalidation and purge must be verified before downloads can be enabled.

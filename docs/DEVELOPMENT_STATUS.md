@@ -61,3 +61,13 @@ Home shows the next rehearsal in West Africa Time, shortcuts, active members, pu
 Local npm run check passed all 41 tests after narrowing a navigation assertion to the page heading. Coverage includes aggregate freshness, publication filters, access rules and mobile and desktop navigation.
 
 Refresh manually using npm run dashboard:refresh in the demo emulator. Scheduling and live index verification remain open. No live provisioning, billing or deployment. The owner also requested COR-08.
+
+## COR-08
+
+Implementation commit d26cd828c19fea42607de1b0d53c939ec2ab38e5 on feat/cor-08-library.
+
+Music includes case-insensitive title prefix search, category filters, private favorites and device download indicators. The catalog and favorites use bounded ten-item pages. Shared controls also serve the directory.
+
+Local npm run check passed all 45 tests, including six unit tests, six public browser tests, thirteen emulator tests and twenty authenticated phone and desktop tests. Coverage includes access rules, duplicate titles, withdrawn favorites, reloads and account-specific device status. A separate 13-favorite browser check verified forward and backward paging.
+
+Only synthetic metadata was used. Score publishers must include scoreId matching the document ID. Download status is read-only. Media delivery and downloads remain disabled. Live indexes and free-tier capacity remain unverified. No live provisioning, billing or deployment. Awaiting approval before COR-09. COR-09 through COR-23 pending.

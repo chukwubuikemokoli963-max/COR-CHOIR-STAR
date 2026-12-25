@@ -27,3 +27,7 @@ The client fails closed on missing, invalid, cached, pending-write or inaccessib
 Approval initializes a private profile with the approved name, voice and initials. Only its active owner may retrieve or edit it. Rules restrict the fields and allow only built-in avatars. Role and status come from the separate account record, and email comes from Firebase Auth. Updates to a listed name or voice must agree with the directory in the same transaction. Editing cannot create a listing or change the original registration.
 
 Legacy accounts without a profile can use their existing directory data or enter a name and voice on first edit. No background migration or profile photo upload is needed.
+
+## COR-08 music
+
+Only active accounts may query published score metadata, with a limit of 11. Client writes to the catalog are denied. Keep all member-visible metadata in a separate collection from private files and administrative fields. A favorite under `musicPreferences/{uid}/favorites/{scoreId}` contains only the flag `saved: true`. Server rules require active ownership and a published target for additions. Even administrators cannot read another account’s favorites. Only the active owner can remove a flag. The list rechecks publication on every page request. A cache hit provides a local indicator only and grants no access rights. No app code writes private content to Cache Storage.

@@ -36,6 +36,17 @@ service cloud.firestore {
     function active(uid) {
       return get(statusPath(uid)).data.status == 'active';
     }
+    match /scores/{id} {
+      allow list: if request.auth != null && active(request.auth.uid)
+        && request.query.limit <= 11 && resource.data.published == true;
+    }
+    match /musicPreferences/{uid}/favorites/{id} {
+      allow list: if owner(uid) && active(uid) && request.query.limit <= 11;
+      allow create, update: if owner(uid) && active(uid)
+        && request.resource.data == {'saved': true}
+        && get(/databases/$(database)/documents/scores/$(id)).data.published == true;
+      allow delete: if owner(uid) && active(uid);
+    }
     match /dashboard/home {
       allow get: if request.auth != null && active(request.auth.uid);
     }

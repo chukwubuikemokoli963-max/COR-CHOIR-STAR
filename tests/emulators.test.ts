@@ -1,7 +1,7 @@
 import { refreshDashboard } from '../scripts/refresh-dashboard'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { getAuth, signInAnonymously } from 'firebase/auth'
 import { createEmulatorServices } from '../src/services/emulatorAuth'
 import type { Identity } from '../src/services/contracts'
@@ -217,4 +217,50 @@ it('refreshes a bounded, active-only dashboard summary from published content', 
   await assertFails(setDoc(viewer, { scores: 999 }))
   await assertFails(getDoc(doc(applicant('newApplicant'), 'dashboard/home')))
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'dashboard/home')))
+})
+
+it('only lets active members query bounded pages of published scores', async () => {
+  await setAccess('musicReader', 'member')
+  await setAccess('waitingSinger', 'member', 'pending')
+  const db = applicant('musicReader')
+  const scores = collection(db, 'scores')
+  const published = where('published', '==', true)
+  await assertSucceeds(getDocs(query(scores, published, limit(11))))
+  await assertFails(getDocs(query(scores, limit(10))))
+  await assertFails(getDocs(query(scores, published, limit(12))))
+  await assertFails(getDocs(query(scores, published)))
+  await assertFails(setDoc(doc(db, 'scores/draft'), { published: true }))
+  for (const client of [env.unauthenticatedContext().firestore(), applicant('waitingSinger')]) {
+    await assertFails(getDocs(query(collection(client, 'scores'), published, limit(10))))
+  }
+})
+
+it('keeps favorites private and checks ownership, membership and publication', async () => {
+  await setAccess('collector', 'member')
+  await setAccess('another', 'administrator')
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    await setDoc(doc(db, 'scores/available'), { scoreId: 'available', published: true })
+    await setDoc(doc(db, 'scores/withdrawn'), { scoreId: 'withdrawn', published: false })
+  })
+  const db = applicant('collector')
+  const path = 'musicPreferences/collector/favorites'
+  const result = await getDocs(query(collection(db, 'scores'), where('published', '==', true),
+    where('scoreId', 'in', ['available', 'withdrawn', 'missing']), limit(10)))
+  expect(result.docs.map(row => row.id)).toEqual(['available'])
+  const own = doc(db, path, 'available')
+  const other = applicant('another')
+  const value = { saved: true }
+  await assertSucceeds(setDoc(own, value))
+  await assertSucceeds(getDocs(query(collection(db, path), limit(10))))
+  await assertFails(getDocs(collection(db, path)))
+  await assertFails(setDoc(own, { ...value, title: 'Extra' }))
+  await assertFails(setDoc(doc(db, path, 'withdrawn'), value))
+  await assertFails(getDocs(query(collection(other, path), limit(10))))
+  await assertFails(setDoc(doc(other, path, 'available'), value))
+  await assertFails(deleteDoc(doc(other, path, 'available')))
+  await assertSucceeds(deleteDoc(own))
+  await setAccess('collector', 'member', 'suspended')
+  await assertFails(setDoc(own, value))
+  await assertFails(getDocs(query(collection(db, path), limit(10))))
 })

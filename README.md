@@ -43,3 +43,9 @@ An active member can open **More → My profile** and edit their name, SATB part
 With the demo Firestore emulator running, use Node 24 and `npm run dashboard:refresh` to update the shared summary. Run it again after membership or content changes. The utility connects only to the local demo project. It reads aggregate counts and the nearest published future rehearsal, the latest released announcement and optional scripture. It writes one snapshot with a refresh timestamp. There is no live or scheduled refresh job.
 
 The preparation tool expects UTC epoch milliseconds in `startsAt` and `publishedAt`. Rehearsals need a title and venue. Announcements need a title and body. To override the default verse, supply `reference` and `verse` in `dashboard/verse`. Missing totals show as dashes until refresh. Display times use Africa/Lagos.
+
+## Music library
+
+In the local emulator, sign in as an active member and select **Music**. Search by the beginning of a title, optionally choose a category, or use the heart on a score to add it to your private Favorites. Both lists use ten entries per page. Favorites persist across sessions. The download indicator checks only this account on this device. This stage offers no download action.
+
+For a synthetic demo, use a trusted emulator context to add documents under `scores`. Supply `scoreId` (the document ID), `title`, `key` (the trimmed lowercase title), `composer`, `published` (boolean) and `category` (Anthem, Hymn, Gospel, Classical, Contemporary or Other). Keep files, URLs and private fields out of these documents. Refresh the dashboard separately after changing demo content.
