@@ -3,21 +3,10 @@ import {
   collection, deleteDoc, doc, documentId, getDocsFromServer, limit,
   orderBy, query, setDoc, startAfter, where, type Firestore,
 } from 'firebase/firestore'
-import type { LibraryService, Score } from './contracts'
+import { downloadStatus } from './media'
+import type { LibraryService } from './contracts'
 
 const size = 10
-
-// Read only. An absent cache or file never starts a network request.
-async function downloadStatus(uid: string, id: string): Promise<Score['download']> {
-  try {
-    const cached = await caches.match('/offline/scores/' + encodeURIComponent(id), {
-      cacheName: 'cor-scores-v1-' + encodeURIComponent(uid),
-    })
-    return cached?.status === 200 ? 'Downloaded' : 'Not downloaded'
-  } catch {
-    return 'Status unavailable'
-  }
-}
 
 export function libraryService(auth: Auth, db: Firestore): LibraryService {
   const catalog = collection(db, 'scores')

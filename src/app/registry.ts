@@ -34,6 +34,7 @@ export const musicPath = '/music'
 export const songRoute = { path: musicPath + '/:scoreId', label: 'Song details' }
 export const songPath = (id: string) => musicPath + '/' + encodeURIComponent(id)
 export const morePath = '/more'
+export const downloadsRoute = { path: morePath + '/downloads', label: 'Downloads' }
 export const profileRoute = { path: morePath + '/profile', label: 'My profile' }
 export const directoryRoute = { path: morePath + '/members', label: 'Members' }
 
@@ -51,4 +52,4 @@ export function enabledModules(overrides: Partial<Flags> = {}) {
 }
 
 export const navigation = enabledModules()
-export const routes = [...Object.values(entryRoutes), ...navigation, ...(flags.music ? [songRoute] : []), ...(flags.more ? [directoryRoute, profileRoute] : [])]
+export const routes = [...Object.values(entryRoutes), ...navigation, ...(flags.music ? [songRoute] : []), ...(flags.more ? [directoryRoute, profileRoute, downloadsRoute] : [])]

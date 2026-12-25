@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth'
 import { connectFirestoreEmulator, doc, getDocFromServer, getFirestore, onSnapshot } from 'firebase/firestore'
 import { profileService } from './profile'
+import { mediaService } from './media'
 import { songService } from './songs'
 import { libraryService } from './library'
 import { directoryService } from './directory'
@@ -25,7 +26,9 @@ export function createEmulatorServices(): Services {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   const db = getFirestore(app)
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const media = mediaService(auth, db)
   services = {
+    storage: media.storage,
     registration: registrationService(auth, db),
     directory: directoryService(auth, db),
     library: libraryService(auth, db),
@@ -62,7 +65,15 @@ export function createEmulatorServices(): Services {
           if ((error as { code?: string }).code !== 'auth/user-not-found') throw error
         }
       },
-      signOut: () => signOut(auth),
+      async signOut() {
+        try {
+          await media.storage.clearPrivateCache()
+        } catch {
+          if (typeof window !== 'undefined') window.alert('Could not erase downloads. Clear site data on this device.')
+        } finally {
+          await signOut(auth)
+        }
+      },
     },
     data: {
       observeAccess(uid, listener) {
@@ -74,6 +85,8 @@ export function createEmulatorServices(): Services {
             listener('unavailable')
             return
           }
+          if (snapshot.get('status') === 'active') media.verify(uid)
+          else media.revoke()
           if (!snapshot.exists()) {
             listener('unregistered')
             return
@@ -93,7 +106,7 @@ export function createEmulatorServices(): Services {
             default:
               listener('unavailable')
           }
-        }, () => listener('unavailable'))
+        }, () => { media.revoke(); listener('unavailable') })
       },
     },
   }

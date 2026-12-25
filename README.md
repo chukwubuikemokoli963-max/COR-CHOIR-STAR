@@ -46,7 +46,7 @@ The preparation tool expects UTC epoch milliseconds in `startsAt` and `published
 
 ## Music library
 
-In the local emulator, sign in as an active member and select **Music**. Search by the beginning of a title, optionally choose a category, or use the heart on a score to add it to your private Favorites. Both lists use ten entries per page. Favorites persist across sessions. The download indicator checks only this account on this device. This stage offers no download action.
+In the local emulator, sign in as an active member and select **Music**. Search by the beginning of a title, optionally choose a category, or use the heart on a score to add it to your private Favorites. Both lists use ten entries per page. Favorites persist across sessions. The download indicator checks only this account on this device. Open a title for practice and download controls.
 
 For a synthetic demo, use a trusted emulator context to add documents under `scores`. Supply `scoreId` (the document ID), `title`, `key` (the trimmed lowercase title), `composer`, `published` (boolean) and `category` (Anthem, Hymn, Gospel, Classical, Contemporary or Other). Keep files, URLs and private fields out of these documents. Refresh the dashboard separately after changing demo content.
 
@@ -55,3 +55,9 @@ For a synthetic demo, use a trusted emulator context to add documents under `sco
 Select a title in Music to open its detail page. A trusted demo writer can add a matching `songDetails/{scoreId}` document with optional `arranger`, `voicing`, plain-text `lyrics` and a `materials` list. Accepted identifiers are PDF, Soprano, Alto, Tenor, Bass and Reference. Use only synthetic content in development. No public file links are accepted.
 
 To record a performance, include the score ID in the event's `performedScoreIds` array. This is separate from a planned programme. The ten most recent published events with that ID and a past `startsAt` time appear with their titles, dates and venues.
+
+## Practice files in the emulator
+
+On a song page, use View for PDF pages or Listen for a recording. Use the download button to save an allowed file and **More → Downloads** to open or remove it. When the browser goes offline, a previously verified, still-open tab shows Downloads. Keep that tab open. A cold offline launch cannot authenticate. Sign-out clears the account’s cache. If a device reports insufficient space, remove saved files and retry.
+
+The tests use two PDF pages with simple rectangles and a one-second silent WAV. The local fixture format under `scores/{scoreId}/materials/{kind}` is `published` and `offlineAllowed` booleans, Firestore `bytes` and a `contentType` of application/pdf, audio/wav, audio/mpeg or audio/ogg. Keep synthetic fixtures well below the document size limit. Production authentication and private media remain disabled. No Drive or paid storage integration is configured.

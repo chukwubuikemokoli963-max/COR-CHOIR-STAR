@@ -21,8 +21,14 @@ The catalog combines a publication filter, optional category equality and a case
 
 Each page requests up to 11 records including lookahead, then joins up to ten IDs in one bounded query. Browsing the catalog retrieves matching favorite flags. Browsing Favorites pages by score ID and retrieves only still-published metadata. The trusted publisher must set `scoreId` to the document ID. Filtering on this indexed field lets Firestore exclude withdrawn scores without evaluating a direct lookup for each saved document path. An unpublished item can leave a page short or empty. Page navigation stays available. There is no persistent listener. For 100 simultaneous first page loads, budget up to 2,100 returned documents plus rule dependencies, minimum query charges and any applicable index reads. Each favorite toggle changes one document.
 
-Download status is read-only. A successful 200 response at `/offline/scores/{encodedScoreId}` in Cache Storage `cor-scores-v1-{encodedUid}` indicates local presence. A missing entry shows “Not downloaded” and blocked storage shows “Status unavailable”. The library never populates this cache or fetches media. Only synthetic test fixtures exercise a positive match. Media authorization, storage design, invalidation and purge must be verified before downloads can be enabled.
+The library checks Cache Storage for a PDF or recording saved for this user and score. Blocked storage shows “Status unavailable”. Browsing never requests file bytes from the server.
 
 ## Song details
 
 The Music route accepts a single score ID. The details adapter retrieves the published catalog entry and its optional companion document from the server. A missing companion leaves the title and credits usable. Denied requests show a retry option. Performance history reads the events collection using an array membership filter, publication flag and descending start time. A failed events query does not block the score. Only member-visible fields belong on published event documents. Event detail navigation is reserved for COR-14.
+
+## Media in local development
+
+The loopback emulator supplies small whole-file fixtures on demand. PDF.js loads only on view or save, with its worker code in the same lazy module so already-open tabs can render while disconnected. The PDF chunk is excluded from Workbox installation. Rendering uses a bounded canvas, one page at a time. Labeled native audio controls use a temporary blob URL that is revoked on unmount. Neither player accepts external URLs.
+
+The download adapter uses Cache Storage named `cor-scores-v1-{encodedUid}`. Keys are `/offline/scores/{encodedScoreId}` for PDF and the same path with a kind suffix for recordings. The cache entry holds its own display metadata. The app checks the available quota when reported and handles a failed cache write. Workbox does not serve these keys. Opening from Downloads while online requests current permission and content again. These emulator reads deliberately do not implement streaming. The live bandwidth, Range, CORS, file access and identity requirements in COR-00 remain unresolved.

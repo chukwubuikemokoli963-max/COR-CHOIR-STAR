@@ -1,19 +1,20 @@
-import { createContext, useEffect, useRef, useState } from 'react'
+import { createContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, matchPath, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { ArrowRight, Music, UserRound, Users } from 'lucide-react'
+import { ArrowRight, Download, Music, UserRound, Users } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
 import { Home } from './Home'
+import { Downloads } from './Media'
 import { SongDetails } from './SongDetails'
 import { Library } from './Library'
 import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, songRoute, type ChoirModule } from './registry'
+import { directoryRoute, downloadsRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, songRoute, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -27,7 +28,17 @@ function Placeholder({ item }: { item?: ChoirModule }) {
   </section>
 }
 
+function connectivity(change: () => void) {
+  window.addEventListener('online', change)
+  window.addEventListener('offline', change)
+  return () => {
+    window.removeEventListener('online', change)
+    window.removeEventListener('offline', change)
+  }
+}
+
 export function App() {
+  const online = useSyncExternalStore(connectivity, () => navigator.onLine)
   const { pathname } = useLocation()
   const path = (pathname.replace(/\/+$/, '') || '/').toLowerCase()
   const entry = Object.values(entryRoutes).find(route => route.path === path)
@@ -55,6 +66,14 @@ export function App() {
 
   if (failed) throw new Error('Service initialization failed')
   if (!services || session === 'checking') return <p role="status">Loading COR CHOIR…</p>
+
+  if (!online && services.storage && ['active', 'active-admin', 'unavailable'].includes(session)) {
+    return <main className="wrap" ref={main} tabIndex={-1}>
+      <p role="status">Offline · Local emulator</p>
+      <SignOut auth={services.auth} />
+      <Downloads storage={services.storage} />
+    </main>
+  }
 
   const redirect = redirectFor(session, path)
   if (redirect) return <Navigate replace to={redirect} />
@@ -93,7 +112,9 @@ export function App() {
               : <CreateAccount auth={auth} />
           } />
           {flags.music && services.songs &&
-            <Route path={songRoute.path} element={<SongDetails service={services.songs} />} />}
+            <Route path={songRoute.path} element={<SongDetails service={services.songs} storage={services.storage} />} />}
+          {flags.more && services.storage &&
+            <Route path={downloadsRoute.path} element={<Downloads storage={services.storage} />} />}
           {flags.more && services.profile &&
             <Route path={profileRoute.path} element={<MyProfile service={services.profile} />} />}
           {flags.more && services.directory &&
@@ -114,6 +135,11 @@ export function App() {
                   {directoryRoute.label}
                   <ArrowRight className="arrow" size={21} aria-hidden />
                 </Link>
+                {services.storage && <Link to={downloadsRoute.path} className="shortcut more-directory">
+                  <span className="symbol"><Download size={24} aria-hidden /></span>
+                  {downloadsRoute.label}
+                  <ArrowRight className="arrow" size={21} aria-hidden />
+                </Link>}
                 {session === 'active-admin' && registration && <ReviewQueue service={registration} />}
               </>} />
             }

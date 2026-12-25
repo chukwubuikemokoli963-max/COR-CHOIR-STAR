@@ -40,6 +40,13 @@ service cloud.firestore {
       return request.auth != null && active(request.auth.uid)
         && get(/databases/$(database)/documents/scores/$(id)).data.published == true;
     }
+    // Small synthetic emulator fixtures only. No arbitrary document paths or URLs.
+    match /scores/{id}/materials/{kind} {
+      allow get: if publishedScore(id)
+        && kind in ['PDF', 'Soprano', 'Alto', 'Tenor', 'Bass', 'Reference']
+        && kind in get(/databases/$(database)/documents/songDetails/$(id)).data.materials
+        && resource.data.published == true;
+    }
     match /songDetails/{id} {
       allow get: if publishedScore(id);
     }

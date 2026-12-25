@@ -1,14 +1,15 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, FileMusic, Headphones, History, Music2 } from 'lucide-react'
-import { materials, type SongService } from '../services/contracts'
+import { PracticeMaterials } from './Media'
+import type { SongService, StorageService } from '../services/contracts'
 import { Resource } from '../ui/Resource'
 import { musicPath } from './registry'
 import './song.css'
 
 const date = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' })
 
-export function SongDetails({ service }: { service: SongService }) {
+export function SongDetails({ service, storage }: { service: SongService; storage?: StorageService }) {
   const { scoreId = '' } = useParams()
   const load = useCallback(() => service.load(scoreId), [scoreId, service])
   const history = useCallback(() => service.history(scoreId), [scoreId, service])
@@ -28,10 +29,7 @@ export function SongDetails({ service }: { service: SongService }) {
         </section>
         <section>
           <h2><Headphones aria-hidden />Practice materials</h2>
-          {materials.map(kind => <div className="material" key={kind}>
-            <strong>{kind === 'PDF' ? 'PDF score' : kind}</strong>
-            <span>{song.available.includes(kind) ? 'Listed' : 'Not added'}</span>
-          </div>)}
+          <PracticeMaterials song={song} storage={storage} />
         </section>
       </div>
       <section>
