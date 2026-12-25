@@ -124,9 +124,13 @@ export interface SongService {
 export type RehearsalCursor = { id: string; startsAt: number }
 export type Rehearsal = RehearsalCursor & { title: string; venue: string; scoreIds: string[] }
 export type Period = 'Upcoming' | 'Past'
+export type ScheduleItem = { startsAt: number; title: string }
+export type RehearsalPlan = Rehearsal & { schedule: ScheduleItem[]; notes: string }
+export type LinkedScore = Pick<Score, 'id' | 'title'>
 export interface RehearsalService {
+  load(id: string): Promise<RehearsalPlan>
   page(period: Period, now: number, after?: RehearsalCursor): Promise<{
     items: Rehearsal[]; next?: RehearsalCursor
   }>
-  music(ids: string[]): Promise<Pick<Score, 'id' | 'title'>[]>
+  music(ids: string[]): Promise<LinkedScore[]>
 }

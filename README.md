@@ -67,3 +67,9 @@ The tests use two PDF pages with simple rectangles and a one-second silent WAV. 
 Select **Rehearsals** to switch between Upcoming and Past. Dates and times use West Africa Time. Expand Linked music to see the published scores in rehearsal order. Select a title to open the song.
 
 Use trusted synthetic emulator fixtures under `rehearsals/{id}` with a `title`, `venue`, `published` boolean, `startsAt` in UTC epoch milliseconds and optional `scoreIds` array. Use catalog IDs with matching scoreId fields. Refresh the dashboard separately for its cached next rehearsal.
+
+## Rehearsal details
+
+Select a rehearsal title to view the plan. A trusted emulator writer can supply `rehearsalDetails/{id}` for the matching published rehearsal. Optional fields are plain-text `notes` and `schedule`, an array of objects with a `title` and `startsAt` in UTC epoch milliseconds. Times display in West Africa Time.
+
+**Open Practice Materials** loads the published songs referenced by the rehearsal. Choose a song to use its practice controls or follow its title for lyrics and performance history. The panel is available when the rehearsal has linked music.

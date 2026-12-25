@@ -26,7 +26,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,jpg,jpeg,webp}'],
         globIgnores: ['**/PdfScore-*.js'],
         navigateFallback: '/index.html',
-        navigateFallbackAllowlist: routes.map(({ path }) => new RegExp("^" + path.replace(':scoreId', '[^/?]+') + "/?(?:[?].*)?$")),
+        navigateFallbackAllowlist: routes.map(({ path }) => new RegExp("^" + path.replace(/:\w+/g, '[^/?]+') + "/?(?:[?].*)?$")),
         cleanupOutdatedCaches: true,
       },
     }),

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import type { Period, Rehearsal, RehearsalCursor, RehearsalService } from '../services/contracts'
 import { Pagination } from '../ui/ListControls'
 import { Resource } from '../ui/Resource'
-import { flags, songPath } from './registry'
+import { flags, rehearsalLink, songPath } from './registry'
 import './rehearsals.css'
 
 const zone = { timeZone: 'Africa/Lagos' }
@@ -60,7 +60,7 @@ export function Rehearsals({ service }: { service: RehearsalService }) {
             <b>{day.format(item.startsAt)}</b>
           </div>
           <div>
-            <h2>{item.title}</h2>
+            <h2><Link to={rehearsalLink(item.id)}>{item.title} <ArrowUpRight size={16} aria-hidden /></Link></h2>
             <time dateTime={new Date(item.startsAt).toISOString()}>{date.format(item.startsAt)} WAT</time>
             <p className="venue"><MapPin size={16} aria-hidden />{item.venue || 'Venue to be confirmed'}</p>
             <LinkedMusic item={item} service={service} />

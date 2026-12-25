@@ -7,6 +7,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
 import { Home } from './Home'
+import { RehearsalDetails } from './RehearsalDetails'
 import { Rehearsals } from './Rehearsals'
 import { Downloads } from './Media'
 import { SongDetails } from './SongDetails'
@@ -15,7 +16,7 @@ import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { directoryRoute, downloadsRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, songRoute, type ChoirModule } from './registry'
+import { directoryRoute, downloadsRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -90,7 +91,7 @@ export function App() {
           <Link className="brand" to={homePath}><Music aria-hidden size={26} /> COR CHOIR</Link>
           <nav aria-label="Main">
             {navigation.map(({ path, label, icon: Icon }) =>
-              <NavLink key={path} to={path} end={path !== morePath && path !== '/music'}>
+              <NavLink key={path} to={path}>
                 <Icon aria-hidden size={20} strokeWidth={1.8} />{label}
               </NavLink>
             )}
@@ -112,6 +113,9 @@ export function App() {
               ? <ChoirProfile auth={auth} service={registration} />
               : <CreateAccount auth={auth} />
           } />
+          {flags.rehearsals && services.rehearsals &&
+            <Route path={rehearsalRoute.path} element={<RehearsalDetails service={services.rehearsals}
+              songs={services.songs} storage={services.storage} />} />}
           {flags.music && services.songs &&
             <Route path={songRoute.path} element={<SongDetails service={services.songs} storage={services.storage} />} />}
           {flags.more && services.storage &&

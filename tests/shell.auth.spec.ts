@@ -555,11 +555,46 @@ test('rehearsals page by date, switch periods and open only published linked son
   await expect(rows).toHaveCount(2)
   await page.getByRole('button', { name: 'Upcoming' }).click()
   await rows.first().getByRole('button', { name: 'Linked music' }).click()
-  const links = rows.first().getByRole('link')
+  const links = rows.first().getByRole('link').filter({ hasNotText: 'Practice 00' })
   await expect(links).toHaveCount(1)
   await expect(links).toHaveText('Autumn Light')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await links.click()
   await expect(page).toHaveURL('/music/score-0')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Autumn Light')
+})
+
+test('rehearsal details show a schedule, notes and authorized practice controls', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await mediaFixture()
+  const start = Date.now() + 600000
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    await setDoc(doc(db, 'rehearsals/plan12'), {
+      published: true, title: 'Sectional practice', venue: 'Choir room', startsAt: start,
+      scoreIds: ['unavailable', 'score-0'],
+    })
+    await setDoc(doc(db, 'rehearsalDetails/plan12'), {
+      schedule: [{ title: 'Full choir', startsAt: start + 900000 }, { title: 'Warm up', startsAt: start }],
+      notes: 'Bring your folder.',
+    })
+  })
+  await login(page, member)
+  await page.getByRole('navigation').getByRole('link', { name: 'Rehearsals' }).click()
+  await page.getByRole('link', { name: 'Sectional practice' }).click()
+  await expect(page).toHaveURL('/rehearsals/plan12')
+  await expect(page.getByRole('listitem').first()).toContainText('Warm up')
+  await expect(page.getByText('Bring your folder.')).toBeVisible()
+  await page.getByRole('button', { name: 'Open Practice Materials' }).click()
+  await expect(page.getByRole('option')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Open Alto' }).click()
+  await expect(page.getByLabel('Autumn Light · Alto')).toHaveJSProperty('duration', 1)
+  await page.getByRole('button', { name: 'Close Practice Materials' }).click()
+  await expect(page.locator('audio')).toHaveCount(0)
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'rehearsals/plan12'), { published: false }, { merge: true })
+  })
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('Could not load rehearsal details')
 })

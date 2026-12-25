@@ -333,3 +333,24 @@ it('allows only active members to list bounded published rehearsals', async () =
     await assertFails(getDocs(query(rehearsals, published, limit(10))))
   }
 })
+
+it('protects rehearsal plans with the matching publication and active membership', async () => {
+  await setAccess('member12', 'member')
+  const db = applicant('member12')
+  await env.withSecurityRulesDisabled(async context => {
+    const local = context.firestore()
+    for (const id of ['public12', 'draft12']) {
+      await setDoc(doc(local, 'rehearsals', id), { published: id === 'public12' })
+      await setDoc(doc(local, 'rehearsalDetails', id), { notes: 'Test plan' })
+    }
+  })
+  for (const path of ['rehearsals', 'rehearsalDetails']) {
+    await assertSucceeds(getDoc(doc(db, path, 'public12')))
+    await assertFails(getDoc(doc(db, path, 'draft12')))
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), path, 'public12')))
+    await assertFails(setDoc(doc(db, path, 'public12'), { published: true }))
+  }
+  await assertFails(getDocs(query(collection(db, 'rehearsalDetails'), limit(1))))
+  await setAccess('member12', 'member', 'suspended')
+  await assertFails(getDoc(doc(db, 'rehearsalDetails/public12')))
+})

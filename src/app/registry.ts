@@ -30,6 +30,9 @@ export const entryRoutes = {
 } as const
 
 export const homePath = '/home'
+export const rehearsalPath = '/rehearsals'
+export const rehearsalRoute = { path: rehearsalPath + '/:rehearsalId', label: 'Rehearsal details' }
+export const rehearsalLink = (id: string) => rehearsalPath + '/' + encodeURIComponent(id)
 export const musicPath = '/music'
 export const songRoute = { path: musicPath + '/:scoreId', label: 'Song details' }
 export const songPath = (id: string) => musicPath + '/' + encodeURIComponent(id)
@@ -40,7 +43,7 @@ export const directoryRoute = { path: morePath + '/members', label: 'Members' }
 
 const modules: readonly ChoirModule[] = [
   { path: homePath, label: 'Home', icon: House },
-  { path: '/rehearsals', label: 'Rehearsals', icon: MicVocal, flag: 'rehearsals', shortcut: true },
+  { path: rehearsalPath, label: 'Rehearsals', icon: MicVocal, flag: 'rehearsals', shortcut: true },
   { path: musicPath, label: 'Music', icon: Music2, flag: 'music', shortcut: true },
   { path: '/events', label: 'Events', icon: CalendarDays, flag: 'events', shortcut: true },
   { path: morePath, label: 'More', icon: Ellipsis, flag: 'more' },
@@ -52,4 +55,4 @@ export function enabledModules(overrides: Partial<Flags> = {}) {
 }
 
 export const navigation = enabledModules()
-export const routes = [...Object.values(entryRoutes), ...navigation, ...(flags.music ? [songRoute] : []), ...(flags.more ? [directoryRoute, profileRoute, downloadsRoute] : [])]
+export const routes = [...Object.values(entryRoutes), ...navigation, ...(flags.rehearsals ? [rehearsalRoute] : []), ...(flags.music ? [songRoute] : []), ...(flags.more ? [directoryRoute, profileRoute, downloadsRoute] : [])]
