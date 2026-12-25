@@ -1,14 +1,15 @@
 import { createContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { ArrowRight, Music, Music4 } from 'lucide-react'
+import { ArrowRight, Music, Music4, Users } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
+import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { entryRoutes, homePath, navigation, routes, type ChoirModule } from './registry'
+import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, routes, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -89,7 +90,7 @@ export function App() {
           <Link className="brand" to={homePath}><Music aria-hidden size={26} /> COR CHOIR</Link>
           <nav aria-label="Main">
             {navigation.map(({ path, label, icon: Icon }) =>
-              <NavLink key={path} to={path} end>
+              <NavLink key={path} to={path} end={path !== morePath}>
                 <Icon aria-hidden size={20} strokeWidth={1.8} />{label}
               </NavLink>
             )}
@@ -111,9 +112,21 @@ export function App() {
               ? <ChoirProfile auth={auth} service={registration} />
               : <CreateAccount auth={auth} />
           } />
+          {flags.more && services.directory &&
+            <Route path={directoryRoute.path} element={
+              <Directory service={services.directory} admin={session === 'active-admin'} />
+            } />}
           {navigation.map(item => {
-            if (item.flag === 'more' && session === 'active-admin' && registration) {
-              return <Route key={item.path} path={item.path} element={<ReviewQueue service={registration} />} />
+            if (item.path === morePath) {
+              return <Route key={item.path} path={item.path} element={<>
+                <h1>{item.label}</h1>
+                <Link to={directoryRoute.path} className="shortcut more-directory">
+                  <span className="symbol"><Users size={24} aria-hidden /></span>
+                  {directoryRoute.label}
+                  <ArrowRight className="arrow" size={21} aria-hidden />
+                </Link>
+                {session === 'active-admin' && registration && <ReviewQueue service={registration} />}
+              </>} />
             }
             const Page = item.page ?? (item.path === homePath ? Home : undefined)
             return <Route key={item.path} path={item.path}

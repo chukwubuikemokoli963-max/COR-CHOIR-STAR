@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-05 added an opt-in members directory under More with name search, voice filters, cursor pagination and separate email access rules.
 - COR-04 added registration, consent, duplicate protection and administrator decisions with live applicant status updates.
 - COR-03 added local Firebase sign-in, reset requests, tab-scoped sessions, status routing and owner-only status reads. Member routes now require confirmed active status.
 - COR-02 added the welcome page at / with the original logo and offline routes to registration and sign-in. The existing shell moved to /home.

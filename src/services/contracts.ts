@@ -13,15 +13,26 @@ export interface AuthService {
   signOut(): Promise<void>
 }
 export const voices = ['Soprano', 'Alto', 'Tenor', 'Bass'] as const
-export type Application = { name: string; voice: typeof voices[number]; consent: boolean }
-export type RequestSummary = Pick<Application, 'name' | 'voice'> & { uid: string; email: string }
+export type Application = { name: string; voice: typeof voices[number]; consent: boolean; listed: boolean }
+export type RequestSummary = Pick<Application, 'name' | 'voice' | 'listed'> & { uid: string; email: string }
 export type Decision = 'approved' | 'rejected'
 
 export interface RegistrationService {
   email(): string | null
   apply(details: Application): Promise<void>
   observePending(listener: (requests: RequestSummary[] | null) => void): () => void
-  review(uid: string, decision: Decision): Promise<void>
+  review(item: RequestSummary, decision: Decision): Promise<void>
+}
+
+export type DirectoryMember = Pick<RequestSummary, 'uid' | 'name' | 'voice'>
+export type DirectoryCursor = { key: string; uid: string }
+export type DirectoryFilter = { prefix: string; voice: DirectoryMember['voice'] | '' }
+export type DirectoryPage = { members: DirectoryMember[]; next?: DirectoryCursor }
+
+export interface DirectoryService {
+  page(filter: DirectoryFilter, after?: DirectoryCursor): Promise<DirectoryPage>
+  isSelf(uid: string): boolean
+  email(uid: string): Promise<string>
 }
 
 export interface DataService {
@@ -40,6 +51,7 @@ export interface Services {
   auth: AuthService
   data?: DataService
   registration?: RegistrationService
+  directory?: DirectoryService
   storage?: StorageService
   notifications?: NotificationService
 }
