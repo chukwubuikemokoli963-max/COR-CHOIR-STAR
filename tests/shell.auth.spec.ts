@@ -516,3 +516,50 @@ test('suspension clears downloaded material and closes access', async ({ page, r
   await expect(page.getByRole('heading', { name: 'Account suspended' })).toBeVisible()
   await expect.poll(() => page.evaluate(uid => caches.has('cor-scores-v1-' + uid), member.uid)).toBe(false)
 })
+
+test('rehearsals page by date, switch periods and open only published linked songs', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await songFixture()
+  const start = Date.now() + 3600000
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const batch = writeBatch(db)
+    for (let i = 0; i < 11; i++) {
+      const id = String(i).padStart(2, '0')
+      batch.set(doc(db, 'rehearsals', id), {
+        title: 'Practice ' + id, startsAt: start, published: true, venue: 'Main hall',
+        scoreIds: i === 0 ? ['withdrawn11', 'score-0', 'score-0', 'missing11'] : [],
+      })
+    }
+    batch.set(doc(db, 'scores/withdrawn11'), { scoreId: 'withdrawn11', published: false, title: 'Draft song' })
+    batch.set(doc(db, 'rehearsals/private'), { published: false, title: 'Draft rehearsal', startsAt: start - 1000 })
+    batch.set(doc(db, 'rehearsals/recent'), { published: true, title: 'Recent', startsAt: start - 7200000 })
+    batch.set(doc(db, 'rehearsals/old'), { published: true, title: 'Older', startsAt: start - 90000000 })
+    await batch.commit()
+  })
+  await login(page, member)
+  await page.getByRole('navigation').getByRole('link', { name: 'Rehearsals' }).click()
+  const rows = page.getByRole('listitem')
+  await expect(rows).toHaveCount(10)
+  await expect(rows.first()).toContainText('Practice 00')
+  await expect(rows.first()).toContainText('Main hall')
+  await expect(rows.first()).toContainText('WAT')
+  await expect(rows.first().locator('time')).toHaveAttribute('datetime', new Date(start).toISOString())
+  await expect(rows.last()).toContainText('Practice 09')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(rows.first()).toContainText('Practice 10')
+  await page.getByRole('button', { name: 'Past' }).click()
+  await expect(rows.first()).toContainText('Recent')
+  await expect(rows.last()).toContainText('Older')
+  await expect(rows).toHaveCount(2)
+  await page.getByRole('button', { name: 'Upcoming' }).click()
+  await rows.first().getByRole('button', { name: 'Linked music' }).click()
+  const links = rows.first().getByRole('link')
+  await expect(links).toHaveCount(1)
+  await expect(links).toHaveText('Autumn Light')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await links.click()
+  await expect(page).toHaveURL('/music/score-0')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Autumn Light')
+})

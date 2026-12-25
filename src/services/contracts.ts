@@ -61,6 +61,7 @@ export interface Services {
   dashboard?: DashboardService
   library?: LibraryService
   songs?: SongService
+  rehearsals?: RehearsalService
   storage?: StorageService
   notifications?: NotificationService
 }
@@ -118,4 +119,14 @@ export type Performance = { id: string; title: string; venue: string; startsAt: 
 export interface SongService {
   load(id: string): Promise<Song>
   history(id: string): Promise<Performance[]>
+}
+
+export type RehearsalCursor = { id: string; startsAt: number }
+export type Rehearsal = RehearsalCursor & { title: string; venue: string; scoreIds: string[] }
+export type Period = 'Upcoming' | 'Past'
+export interface RehearsalService {
+  page(period: Period, now: number, after?: RehearsalCursor): Promise<{
+    items: Rehearsal[]; next?: RehearsalCursor
+  }>
+  music(ids: string[]): Promise<Pick<Score, 'id' | 'title'>[]>
 }

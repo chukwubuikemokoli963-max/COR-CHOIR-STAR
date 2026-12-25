@@ -316,3 +316,20 @@ it('limits fixture files to the active member, published score and listed materi
   })
   await assertFails(getDoc(pdf))
 })
+
+it('allows only active members to list bounded published rehearsals', async () => {
+  await setAccess('singer11', 'member')
+  const db = applicant('singer11')
+  const rehearsals = collection(db, 'rehearsals')
+  const published = where('published', '==', true)
+  await assertSucceeds(getDocs(query(rehearsals, published, limit(11))))
+  await assertFails(getDocs(query(rehearsals, published, limit(12))))
+  await assertFails(getDocs(query(rehearsals, published)))
+  await assertFails(getDocs(query(rehearsals, limit(10))))
+  await assertFails(setDoc(doc(db, 'rehearsals/new'), { published: true }))
+  await assertFails(getDocs(query(collection(env.unauthenticatedContext().firestore(), 'rehearsals'), published, limit(10))))
+  for (const status of ['pending', 'suspended', 'deactivated']) {
+    await setAccess('singer11', 'member', status)
+    await assertFails(getDocs(query(rehearsals, published, limit(10))))
+  }
+})

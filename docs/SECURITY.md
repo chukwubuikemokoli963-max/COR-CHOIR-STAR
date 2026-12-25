@@ -41,3 +41,7 @@ Active members can get an individual published score and its matching song detai
 Firestore rules require an active account, a published parent score, an allowed material name present in the corresponding details and a published material document. Clients cannot list the subcollection or alter flags. The download adapter requires an explicit offlineAllowed flag. This controls the app action only. A person able to view a file can potentially copy it.
 
 A successful online membership check establishes access in memory. Offline fallback displays only that account’s local files in the existing tab and cannot open other member pages. Sign-out invalidates pending saves and deletes the account cache. Observed revocation also initiates deletion. If deletion fails, clear browser site data. Local browser storage is shared by the origin and is not a secure vault. Revocation cannot reach a disconnected device immediately or recover copies. Use synthetic fixtures only. A production storage and revocation policy still requires approval.
+
+## COR-11 rehearsal access
+
+Only active accounts may query published rehearsal documents. The maximum query limit is eleven. Client writes and individual document reads remain denied. Store only member-visible information in the rehearsal list documents. The app resolves linked music IDs against the published catalog, and opening a title checks song permissions again.
