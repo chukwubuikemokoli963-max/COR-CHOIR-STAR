@@ -1,6 +1,6 @@
 # COR CHOIR STAR
 
-Mobile-first COR CHOIR app for Chapel of Redemption Choir, UNIZIK Permanent Site. This repository is independent of COR-CHOIR. The current public shell has navigation and placeholder pages only.
+Mobile-first COR CHOIR app for Chapel of Redemption Choir, UNIZIK Permanent Site. This repository is independent of COR-CHOIR. The welcome page at `/` links to `/register` and `/sign-in`. These are placeholders until COR-04 and COR-03 respectively. The public shell remains at `/home`.
 
 ## Local development
 

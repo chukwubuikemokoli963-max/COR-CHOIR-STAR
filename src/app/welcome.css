@@ -1,0 +1,103 @@
+.entry {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: max(32px, env(safe-area-inset-top)) 20px max(66px, env(safe-area-inset-bottom));
+  background:
+    url('../ui/gold-staff.svg') center bottom / 100% clamp(95px, 24vw, 290px) no-repeat,
+    radial-gradient(ellipse at top, white 18%, transparent 80%),
+    linear-gradient(135deg, #fdf7ea, var(--ivory) 50%, #fdf5e8);
+}
+.welcome {
+  width: min(100%, 460px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.logo-frame {
+  width: clamp(136px, 23svh, 224px);
+  max-width: 80%;
+  position: relative;
+  margin-bottom: 24px;
+  background: #000;
+  padding: 5px;
+  border: 2px solid var(--champagne);
+  border-radius: 18px;
+  box-shadow: 0 10px 32px #4615111a;
+}
+.choir-logo { display: block; width: 100%; height: auto; }
+.logo-frame::before, .logo-frame::after {
+  content: '✦';
+  position: absolute;
+  color: var(--gold);
+  top: 20%;
+  left: -20%;
+  font-size: 1.25rem;
+  text-shadow: -12px 20px 0 var(--champagne);
+}
+.logo-frame::after { inset: auto -20% 20% auto; transform: rotate(180deg); }
+.welcome h1 {
+  color: var(--ink);
+  font-size: clamp(2.55rem, 12vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+.welcome h1 span { color: var(--burgundy); }
+.welcome p { margin: 0; }
+.welcome .choir-name {
+  margin: 12px 0 7px;
+  font-size: clamp(1rem, 4.5vw, 1.18rem);
+  font-weight: 550;
+}
+.campus {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.flourish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: clamp(19px, 4svh, 42px) 0 14px;
+  color: var(--gold);
+}
+.flourish::before, .flourish::after {
+  content: '';
+  width: 66px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.flourish::after { transform: rotate(180deg); }
+.motto {
+  color: var(--muted);
+  font: italic 1.18rem/1.5 Georgia, serif;
+}
+.primary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(100%, 350px);
+  min-height: 56px;
+  padding: 12px 20px;
+  margin: clamp(30px, 6svh, 66px) 0 10px;
+  border-radius: 13px;
+  background: var(--burgundy);
+  box-shadow: 0 7px 16px #680d1621;
+  color: var(--white);
+  font-weight: 650;
+}
+.primary-action:hover { background: var(--maroon); }
+.account { color: var(--muted); font-size: .91rem; }
+.account a { display: inline-block; padding: 14px 3px; font-weight: 700; color: var(--burgundy); }
+.account a:hover { text-decoration: underline; }
+@media (max-height: 680px) {
+  .logo-frame { width: 116px; margin-bottom: 16px; }
+  .flourish { margin: 14px 0 6px; }
+  .primary-action { margin-top: 22px; }
+}

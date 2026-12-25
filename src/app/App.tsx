@@ -4,7 +4,8 @@ import { ArrowRight, Music, Music4 } from 'lucide-react'
 import { createAuth } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
-import { navigation, type ChoirModule } from './registry'
+import { EntryPage, Welcome } from './Welcome'
+import { entryRoutes, homePath, navigation, routes, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -38,12 +39,14 @@ function Placeholder({ item }: { item?: ChoirModule }) {
     {Icon && <Icon aria-hidden size={38} />}
     <h1>{item?.label ?? 'Page not found'}</h1>
     {item && <p>This section is coming soon.</p>}
-    <Link to="/">Back to home</Link>
+    <Link to={homePath}>Back to home</Link>
   </section>
 }
 
 export function App() {
   const { pathname } = useLocation()
+  const path = (pathname.replace(/\/+$/, '') || '/').toLowerCase()
+  const entry = Object.values(entryRoutes).find(route => route.path === path)
   const main = useRef<HTMLElement>(null)
   const [services, setServices] = useState<Services | null>(null)
   const [failed, setFailed] = useState(false)
@@ -57,33 +60,38 @@ export function App() {
     return () => { live = false }
   }, [])
   useEffect(() => {
-    const current = navigation.find(item => item.path === (pathname.replace(/\/$/, '') || '/').toLowerCase())
+    const current = routes.find(item => item.path === path)
     document.title = (current?.label ?? 'Page not found') + ' · COR CHOIR'
     main.current?.focus()
-  }, [pathname])
+  }, [path])
 
   if (failed) throw new Error('Service initialization failed')
   if (!services) return <p role="status">Loading COR CHOIR…</p>
 
   return <ServiceContext.Provider value={services}>
-    <a className="skip" href="#content">Skip to content</a>
-    <header>
-      <div className="wrap bar">
-        <Link className="brand" to="/"><Music aria-hidden size={26} /> COR CHOIR</Link>
-        <nav aria-label="Main">
-          {navigation.map(({ path, label, icon: Icon }) =>
-            <NavLink key={path} to={path} end>
-              <Icon aria-hidden size={20} strokeWidth={1.8} />{label}
-            </NavLink>
-          )}
-        </nav>
-      </div>
-    </header>
-    <main id="content" className="wrap" ref={main} tabIndex={-1}>
+    {!entry && <>
+      <a className="skip" href="#content">Skip to content</a>
+      <header>
+        <div className="wrap bar">
+          <Link className="brand" to={homePath}><Music aria-hidden size={26} /> COR CHOIR</Link>
+          <nav aria-label="Main">
+            {navigation.map(({ path, label, icon: Icon }) =>
+              <NavLink key={path} to={path} end>
+                <Icon aria-hidden size={20} strokeWidth={1.8} />{label}
+              </NavLink>
+            )}
+          </nav>
+        </div>
+      </header>
+    </>}
+    <main id="content" className={entry ? "entry" : "wrap"} ref={main} tabIndex={-1}>
       <ErrorBoundary key={pathname}>
         <Routes>
+          <Route path={entryRoutes.welcome.path} element={<Welcome />} />
+          <Route path={entryRoutes.signIn.path} element={<EntryPage route={entryRoutes.signIn} />} />
+          <Route path={entryRoutes.register.path} element={<EntryPage route={entryRoutes.register} />} />
           {navigation.map(item => {
-            const Page = item.page ?? (item.path === '/' ? Home : undefined)
+            const Page = item.page ?? (item.path === homePath ? Home : undefined)
             return <Route key={item.path} path={item.path}
               element={Page ? <Page /> : <Placeholder item={item} />} />
           })}

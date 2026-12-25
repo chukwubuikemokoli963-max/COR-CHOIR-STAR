@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 290" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#c89929" stop-opacity=".65"/>
+      <stop offset=".34" stop-color="#e4be6b" stop-opacity=".26"/>
+      <stop offset=".55" stop-color="#efd994" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#c79a3a" stop-opacity=".62"/>
+    </linearGradient>
+    <path id="staff" d="M-40 5C220 66 222 291 520 234S950 266 1250 43"/>
+    <path id="note" d="M0 0v-48q22 19 10 32q5 -13 -7 -18v37c-1 10-21 11-20 2q1 -8 17 -5"/>
+    <path id="pair" d="M0 0V-56L49 -75V-15C45 -4 23 -5 27 -16Q31 -25 45 -21V-60L4 -44V2C0 14 -22 11 -18 2Q-14 -7 0 -5Z"/>
+    <path id="star" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>
+  </defs>
+  <g fill="none" stroke="url(#gold)" stroke-width="1.25">
+    <use xlink:href="#staff"/>
+    <use xlink:href="#staff" y="15"/>
+    <use xlink:href="#staff" y="30"/>
+    <use xlink:href="#staff" y="45"/>
+    <use xlink:href="#staff" y="60"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-width=".85" opacity=".6">
+    <path d="M-10 145 C245 9 255 380 628 289 S978 280 1210 134"/>
+    <path d="M-10 156 C245 26 255 370 628 285 S978 268 1210 143"/>
+    <path d="M-10 167 C245 43 255 360 628 281 S978 256 1210 152"/>
+    <path d="M-10 178 C245 60 255 350 628 277 S978 244 1210 161"/>
+    <path d="M-10 189 C245 77 255 340 628 273 S978 232 1210 170"/>
+    <path d="M-10 200 C245 94 255 330 628 269 S978 220 1210 179"/>
+    <path d="M-10 211 C245 111 255 320 628 265 S978 208 1210 188"/>
+    <path d="M-10 222 C245 128 255 310 628 261 S978 196 1210 197"/>
+    <path d="M-10 233 C245 145 255 300 628 257 S978 184 1210 206"/>
+    <path d="M-10 244 C245 162 255 290 628 253 S978 172 1210 215"/>
+    <path d="M-10 255 C245 179 255 280 628 249 S978 160 1210 224"/>
+    <path d="M-10 266 C245 196 255 270 628 245 S978 148 1210 233"/>
+  </g>
+  <g fill="#d4ac4c" opacity=".78">
+    <use xlink:href="#note" transform="translate(64 88) rotate(17) scale(1.2)"/>
+    <use xlink:href="#pair" transform="translate(166 146) rotate(29) scale(.86)"/>
+    <use xlink:href="#note" transform="translate(318 251) rotate(12) scale(.8)"/>
+    <use xlink:href="#note" transform="translate(898 238) rotate(-8) scale(.87)"/>
+    <use xlink:href="#pair" transform="translate(1035 197) rotate(-13) scale(.82)"/>
+    <use xlink:href="#note" transform="translate(1158 132) rotate(9) scale(1.28)"/>
+    <use xlink:href="#star" x="133" y="42"/>
+    <use xlink:href="#star" x="273" y="163"/>
+    <use xlink:href="#star" x="986" y="110"/>
+    <use xlink:href="#star" x="1112" y="52"/>
+  </g>
+</svg>

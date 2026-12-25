@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('shell links, selected route and recovery from unknown paths', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/home')
   const nav = page.getByRole('navigation')
   await expect(nav.getByRole('link')).toHaveCount(5)
   await expect(page.locator('h1')).toContainText('Redemption Choir')
@@ -15,7 +15,7 @@ test('shell links, selected route and recovery from unknown paths', async ({ pag
   }
   await page.goto('/missing')
   await page.getByText('Back to home').click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/home')
 })
 
 test('installed shell can reload a known route offline', async ({ page, context }) => {
