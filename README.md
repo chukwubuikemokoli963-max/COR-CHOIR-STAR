@@ -73,3 +73,9 @@ Use trusted synthetic emulator fixtures under `rehearsals/{id}` with a `title`, 
 Select a rehearsal title to view the plan. A trusted emulator writer can supply `rehearsalDetails/{id}` for the matching published rehearsal. Optional fields are plain-text `notes` and `schedule`, an array of objects with a `title` and `startsAt` in UTC epoch milliseconds. Times display in West Africa Time.
 
 **Open Practice Materials** loads the published songs referenced by the rehearsal. Choose a song to use its practice controls or follow its title for lyrics and performance history. The panel is available when the rehearsal has linked music.
+
+## Event list
+
+Open **Events** to browse Upcoming or Past, choose an event type and optionally set a month. Clear filters resets both filters within the current period. The URL preserves the selected filters. Dates, times and month boundaries use West Africa Time.
+
+Use trusted synthetic emulator entries under `events/{id}` with `title`, `venue`, `published`, `startsAt` (UTC epoch milliseconds) and `type`. Supported types are Service, Concert, Outreach, Wedding, Meeting and Other. Existing entries without a type appear under All types.
