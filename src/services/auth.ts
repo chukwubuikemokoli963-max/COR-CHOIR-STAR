@@ -1,17 +1,24 @@
-import type { AuthService } from './contracts'
+import type { AuthService, Services } from './contracts'
+
+async function unavailable(): Promise<void> {
+  throw new Error('Authentication is not configured')
+}
 
 export const signedOut: AuthService = {
   observe(listener) {
     listener(null)
     return () => {}
   },
+  signIn: unavailable,
+  signInWithGoogle: unavailable,
+  resetPassword: unavailable,
   async signOut() {},
 }
 
-export async function createAuth(): Promise<AuthService> {
+export async function createServices(): Promise<Services> {
   if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === 'true') {
-    const { createEmulatorAuth } = await import('./emulatorAuth')
-    return createEmulatorAuth()
+    const { createEmulatorServices } = await import('./emulatorAuth')
+    return createEmulatorServices()
   }
-  return signedOut
+  return { auth: signedOut }
 }

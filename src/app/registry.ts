@@ -24,6 +24,8 @@ export type ChoirModule = {
 export const entryRoutes = {
   welcome: { path: '/', label: 'Welcome' },
   signIn: { path: '/sign-in', label: 'Sign in' },
+  reset: { path: '/reset-password', label: 'Reset password' },
+  status: { path: '/account-status', label: 'Account status' },
   register: { path: '/register', label: 'Register' },
 } as const
 

@@ -1,10 +1,12 @@
 import { createContext, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { ArrowRight, Music, Music4 } from 'lucide-react'
-import { createAuth } from '../services/auth'
+import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
-import { EntryPage, Welcome } from './Welcome'
+import { AccountStatus, Credentials, SignOut } from './Account'
+import { observeSession, redirectFor, type Session } from './session'
+import { RegistrationPage, Welcome } from './Welcome'
 import { entryRoutes, homePath, navigation, routes, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
@@ -49,26 +51,36 @@ export function App() {
   const entry = Object.values(entryRoutes).find(route => route.path === path)
   const main = useRef<HTMLElement>(null)
   const [services, setServices] = useState<Services | null>(null)
+  const [session, setSession] = useState<Session>('checking')
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
-    createAuth().then(auth => {
-      if (live) setServices({ auth })
+    let stop: (() => void) | undefined
+    createServices().then(next => {
+      if (!live) return
+      setServices(next)
+      stop = observeSession(next, setSession)
     }).catch(() => {
       if (live) setFailed(true)
     })
-    return () => { live = false }
+    return () => { live = false; stop?.() }
   }, [])
   useEffect(() => {
     const current = routes.find(item => item.path === path)
     document.title = (current?.label ?? 'Page not found') + ' · COR CHOIR'
     main.current?.focus()
-  }, [path])
+  }, [path, session])
 
   if (failed) throw new Error('Service initialization failed')
-  if (!services) return <p role="status">Loading COR CHOIR…</p>
+  if (!services || session === 'checking') return <p role="status">Loading COR CHOIR…</p>
+
+  const redirect = redirectFor(session, path)
+  if (redirect) return <Navigate replace to={redirect} />
+  const { auth } = services
 
   return <ServiceContext.Provider value={services}>
+    {import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === "true" &&
+      <p className="emulator-notice">Local emulator · Use test accounts only</p>}
     {!entry && <>
       <a className="skip" href="#content">Skip to content</a>
       <header>
@@ -81,6 +93,7 @@ export function App() {
               </NavLink>
             )}
           </nav>
+          <SignOut auth={auth} />
         </div>
       </header>
     </>}
@@ -88,8 +101,11 @@ export function App() {
       <ErrorBoundary key={pathname}>
         <Routes>
           <Route path={entryRoutes.welcome.path} element={<Welcome />} />
-          <Route path={entryRoutes.signIn.path} element={<EntryPage route={entryRoutes.signIn} />} />
-          <Route path={entryRoutes.register.path} element={<EntryPage route={entryRoutes.register} />} />
+          <Route path={entryRoutes.signIn.path} element={<Credentials auth={auth} />} />
+          <Route path={entryRoutes.reset.path} element={<Credentials auth={auth} reset />} />
+          {session !== 'guest' && session !== 'active' &&
+            <Route path={entryRoutes.status.path} element={<AccountStatus status={session} auth={auth} />} />}
+          <Route path={entryRoutes.register.path} element={<RegistrationPage />} />
           {navigation.map(item => {
             const Page = item.page ?? (item.path === homePath ? Home : undefined)
             return <Route key={item.path} path={item.path}

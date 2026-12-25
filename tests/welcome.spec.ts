@@ -12,7 +12,7 @@ test('welcome displays the original artwork and links to both account routes', a
   expect((await response.body()).equals(readFileSync('src/assets/cor-logo.jpg'))).toBe(true)
   for (const [link, path, heading] of [
     ['Get Started', '/register', 'Register'],
-    ['Sign in', '/sign-in', 'Sign in'],
+    ['Sign in', '/sign-in', 'Welcome back'],
   ] as const) {
     await page.getByRole('link', { name: link }).click()
     await expect(page).toHaveURL(path)
@@ -37,5 +37,5 @@ test('welcome and account routes work offline on a compact screen', async ({ pag
   await page.reload()
   await expect(page.getByRole('heading')).toHaveText('Register')
   await page.goto('/sign-in')
-  await expect(page.getByRole('heading')).toHaveText('Sign in')
+  await expect(page.getByRole('heading')).toHaveText('Welcome back')
 })

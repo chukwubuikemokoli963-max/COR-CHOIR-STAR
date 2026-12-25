@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { assertFails, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
 import { getAuth, signInAnonymously } from 'firebase/auth'
-import { createEmulatorAuth } from '../src/services/emulatorAuth'
+import { createEmulatorServices } from '../src/services/emulatorAuth'
 import type { Identity } from '../src/services/contracts'
 
 let env: RulesTestEnvironment
@@ -16,7 +16,7 @@ beforeAll(async () => {
 afterAll(async () => { await env?.cleanup() })
 
 it('keeps the synthetic auth session in the emulator and signs out', async () => {
-  const adapter = createEmulatorAuth()
+  const adapter = createEmulatorServices().auth
   const { user } = await signInAnonymously(getAuth())
   const states: (Identity | null)[] = []
   const unsubscribe = adapter.observe(value => states.push(value))
@@ -31,4 +31,13 @@ it.each(['guest', 'member'])('rejects private reads and self-promotion by %s', a
   const record = doc(context.firestore(), 'members/test')
   await assertFails(getDoc(record))
   await assertFails(setDoc(record, { role: 'administrator', status: 'active' }))
+})
+
+it('allows one status read and denies listing, other accounts and self-activation', async () => {
+  const own = env.authenticatedContext('one').firestore()
+  await assertSucceeds(getDoc(doc(own, 'accountStatus/one')))
+  await assertFails(getDoc(doc(own, 'accountStatus/two')))
+  await assertFails(getDocs(collection(own, 'accountStatus')))
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'accountStatus/one')))
+  await assertFails(setDoc(doc(own, 'accountStatus/one'), { status: 'active' }))
 })

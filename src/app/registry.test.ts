@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flags, enabledModules, navigation } from './registry'
-import { createAuth } from '../services/auth'
+import { createServices } from '../services/auth'
 
 describe('public scaffold', () => {
   it('registers distinct routes in navigation order', () => {
@@ -13,7 +13,7 @@ describe('public scaffold', () => {
     expect(flags.push).toBe(false)
   })
   it('defaults to a signed-out identity', async () => {
-    const auth = await createAuth()
+    const { auth } = await createServices()
     const states: unknown[] = []
     const stop = auth.observe(user => states.push(user))
     await auth.signOut()
