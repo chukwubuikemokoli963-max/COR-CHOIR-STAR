@@ -1,0 +1,2 @@
+# Design system
+See SPECIFICATION.md for palette and typography. Use reusable tokens, cards, buttons, inputs, navigation, loading/empty/error states. Official logo and original UI reference not yet uploaded; do not invent or claim exact fidelity.
