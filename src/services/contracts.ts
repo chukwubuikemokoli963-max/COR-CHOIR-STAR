@@ -54,6 +54,7 @@ export interface Services {
   directory?: DirectoryService
   profile?: ProfileService
   dashboard?: DashboardService
+  library?: LibraryService
   storage?: StorageService
   notifications?: NotificationService
 }
@@ -81,4 +82,20 @@ export interface Dashboard {
 }
 export interface DashboardService {
   load(): Promise<Dashboard | null>
+}
+
+export const categories = ['Anthem', 'Hymn', 'Gospel', 'Classical', 'Contemporary', 'Other'] as const
+export type ScoreFilter = { prefix: string; category: string } | 'favorites'
+export type ScoreCursor = { id: string; key?: string }
+export type Score = {
+  id: string
+  title: string
+  composer: string
+  category: string
+  favorite: boolean
+  download: 'Downloaded' | 'Not downloaded' | 'Status unavailable'
+}
+export interface LibraryService {
+  page(filter: ScoreFilter, after?: ScoreCursor): Promise<{ scores: Score[]; next?: ScoreCursor }>
+  setFavorite(id: string, save: boolean): Promise<void>
 }

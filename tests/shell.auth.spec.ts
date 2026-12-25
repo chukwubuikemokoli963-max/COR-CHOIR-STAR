@@ -27,7 +27,7 @@ async function fixture(request: APIRequestContext) {
   const status = (value: string, role = 'member') => env.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'accountStatus', localId), { status: value, role })
   })
-  return { email, password, status }
+  return { email, password, status, uid: localId }
 }
 
 async function login(page: Page, account: { email: string; password: string }) {
@@ -51,7 +51,7 @@ test('shell links, session reload, unknown paths and logout', async ({ page, req
     const link = nav.getByRole('link', { name })
     await link.click()
     await expect(link).toHaveAttribute('aria-current', 'page')
-    await expect(page.locator('h1')).toHaveText(name)
+    await expect(page.locator('h1')).toHaveText(name === 'Music' ? 'Music library' : name)
     await expect(page.locator('main')).toBeFocused()
   }
   await page.goto('/missing')
@@ -294,4 +294,89 @@ test('home displays the rehearsal, published totals, notice, scripture and short
   await expect(page.getByRole('link', { name: /Scores/ })).toContainText('125')
   await page.getByRole('link', { name: /Next rehearsal/ }).click()
   await expect(page).toHaveURL('/rehearsals')
+})
+
+test('music pages, title and category filters, favorites and device status', async ({ page, request }) => {
+  test.setTimeout(60000)
+  const member = await fixture(request)
+  await member.status('active')
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const batch = writeBatch(db)
+    for (let i = 0; i < 13; i++) {
+      const title = i === 0 ? 'Autumn Light' : i === 1 ? 'Evening Bells' : 'Morning Song'
+      batch.set(doc(db, 'scores', 'score-' + i), {
+        scoreId: 'score-' + i, title, key: title.toLowerCase(), composer: 'Test Choir ' + i,
+        category: i === 1 ? 'Hymn' : 'Anthem', published: true,
+      })
+    }
+    batch.set(doc(db, 'scores/hidden'), { title: 'A draft', key: 'a draft', category: 'Hymn', published: false })
+    await batch.commit()
+  })
+  await login(page, member)
+  await expect(page).toHaveURL('/home')
+  await page.evaluate(async uid => {
+    const cache = await caches.open('cor-scores-v1-' + uid)
+    await cache.put('/offline/scores/score-0', new Response('synthetic test fixture'))
+  }, member.uid)
+  await page.getByRole('navigation').getByRole('link', { name: 'Music' }).click()
+  const rows = page.getByRole('list', { name: 'Scores' }).getByRole('listitem')
+  const favorite = page.getByRole('button', { name: 'Favorite Autumn Light' })
+  await expect(rows).toHaveCount(10)
+  await expect(rows.first()).toContainText('Downloaded')
+  await expect(rows.nth(1)).toContainText('Not downloaded')
+  await expect(page.getByText('A draft')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await favorite.click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(rows).toHaveCount(3)
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  const search = page.getByRole('searchbox')
+  await search.fill(' MORn')
+  await expect(rows.first()).toContainText('Morning Song')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(rows).toHaveCount(1)
+  await page.getByLabel('Category').selectOption('Hymn')
+  await expect(page.getByText('No matching scores.')).toBeVisible()
+  await search.clear()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Evening Bells')
+  await page.reload()
+  const saved = page.getByRole('button', { name: 'Favorites', exact: true })
+  await saved.click()
+  await expect(rows).toHaveCount(1)
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  await favorite.click()
+  await expect(page.getByText(/Select a heart/)).toBeVisible()
+  await page.getByRole('button', { name: 'All scores' }).click()
+  await favorite.click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  const second = page.getByRole('button', { name: 'Favorite Evening Bells' })
+  await second.click()
+  await expect(second).toHaveAttribute('aria-pressed', 'true')
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'scores/score-0'), { published: false }, { merge: true })
+  })
+  await saved.click()
+  await expect(rows).toHaveCount(1)
+  await expect(second).toHaveAttribute('aria-pressed', 'true')
+  await expect(favorite).toHaveCount(0)
+  await second.click()
+  await expect(page.getByText(/Select a heart/)).toBeVisible()
+  await page.reload()
+  await saved.click()
+  await expect(page.getByText(/Select a heart/)).toBeVisible()
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'scores/score-0'), { published: true }, { merge: true })
+  })
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('/sign-in')
+  const other = await fixture(request)
+  await other.status('active')
+  await login(page, other)
+  await page.getByRole('navigation').getByRole('link', { name: 'Music' }).click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'false')
+  await expect(rows.first()).toContainText('Not downloaded')
 })

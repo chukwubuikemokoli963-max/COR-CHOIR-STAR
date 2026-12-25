@@ -7,6 +7,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
 import { Home } from './Home'
+import { Library } from './Library'
 import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
@@ -112,6 +113,9 @@ export function App() {
                 </Link>
                 {session === 'active-admin' && registration && <ReviewQueue service={registration} />}
               </>} />
+            }
+            if (item.flag === "music" && services.library) {
+              return <Route key={item.path} path={item.path} element={<Library service={services.library} />} />
             }
             if (item.path === homePath && services.dashboard) {
               return <Route key={item.path} path={item.path} element={<Home service={services.dashboard} />} />

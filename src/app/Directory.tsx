@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ChevronLeft, ChevronRight, Mail, Search, Users, X } from 'lucide-react'
+import { ListSearch, Pagination } from '../ui/ListControls'
+import { ArrowLeft, Mail, Users, X } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   voices, type DirectoryCursor, type DirectoryFilter, type DirectoryMember,
@@ -49,7 +50,6 @@ export function Directory({ service, admin }: { service: DirectoryService; admin
   const [filter, setFilter] = useState(initial)
   const [history, setHistory] = useState<DirectoryCursor[]>([])
   const [page, setPage] = useState<DirectoryPage | null>()
-  const search = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
   function changeFilter(next: DirectoryFilter) {
@@ -84,16 +84,8 @@ export function Directory({ service, admin }: { service: DirectoryService; admin
   return <section className="directory">
     <Link className="up" to={morePath}><ArrowLeft size={17} aria-hidden /> More</Link>
     <h1 ref={heading} tabIndex={-1}>Members</h1>
-    <div className="member-search">
-      <Search size={20} aria-hidden />
-      <input ref={search} type="search" maxLength={80} placeholder="Search by the start of a name"
-        aria-label="Search members" value={filter.prefix}
-        onChange={event => changeFilter({ ...filter, prefix: event.target.value })} />
-      {filter.prefix && <button aria-label="Clear search" onClick={() => {
-        changeFilter({ ...filter, prefix: '' })
-        search.current?.focus()
-      }}><X size={18} aria-hidden /></button>}
-    </div>
+    <ListSearch label="Search members" placeholder="Search by the start of a name"
+      value={filter.prefix} change={prefix => changeFilter({ ...filter, prefix })} />
     <div className="part-filter" role="group" aria-label="Voice part">
       {(['', ...voices] as const).map(voice =>
         <button key={voice} aria-pressed={filter.voice === voice}
@@ -116,15 +108,7 @@ export function Directory({ service, admin }: { service: DirectoryService; admin
             {(admin || service.isSelf(member.uid)) && <Contact member={member} service={service} />}
           </li>)}
         </ul>
-        <div className="member-pages">
-          <button disabled={!history.length} onClick={() => move(history.slice(0, -1))}>
-            <ChevronLeft size={17} aria-hidden /> Previous
-          </button>
-          <span role="status">Page {history.length + 1}</span>
-          <button disabled={!next} onClick={() => next && move([...history, next])}>
-            Next <ChevronRight size={17} aria-hidden />
-          </button>
-        </div>
+        <Pagination history={history} next={next} move={move} />
       </>}
   </section>
 }
