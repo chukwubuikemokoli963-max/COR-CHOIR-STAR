@@ -8,7 +8,8 @@ it('protects every member page and restricts the status page', () => {
   for (const { path } of navigation) {
     expect(redirectFor('guest', path)).toBe('/sign-in')
     expect(redirectFor('active', path)).toBeNull()
-    for (const state of ['pending', 'suspended', 'deactivated', 'unregistered', 'unavailable'] as const) {
+    expect(redirectFor('active-admin', path)).toBeNull()
+    for (const state of ['pending', 'rejected', 'suspended', 'deactivated', 'unregistered', 'unavailable'] as const) {
       expect(redirectFor(state, path)).toBe('/account-status')
       expect(redirectFor(state, '/sign-in')).toBe('/account-status')
       expect(redirectFor(state, '/account-status')).toBeNull()
@@ -39,4 +40,12 @@ it('ignores stale access events after account changes and sign-out', () => {
   expect(update).toHaveBeenLastCalledWith('guest')
   stop()
   expect(detach).toHaveBeenCalledTimes(3)
+})
+
+it('only guests and unregistered users can start or resume registration', () => {
+  expect(redirectFor('guest', '/register')).toBeNull()
+  expect(redirectFor('unregistered', '/register')).toBeNull()
+  expect(redirectFor('pending', '/register')).toBe('/account-status')
+  expect(redirectFor('rejected', '/register')).toBe('/account-status')
+  expect(redirectFor('active-admin', '/register')).toBe('/home')
 })

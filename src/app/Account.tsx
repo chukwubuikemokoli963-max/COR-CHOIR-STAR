@@ -117,7 +117,8 @@ const messages = {
   pending: ['Awaiting approval', 'Your choir registration is under review.'],
   suspended: ['Account suspended', 'Contact a choir administrator for help.'],
   deactivated: ['Account deactivated', 'Contact a choir administrator about restoring access.'],
-  unregistered: ['No membership found', 'This account is not linked to a choir membership. Sign out to use another account.'],
+  rejected: ['Registration declined', 'Contact a choir administrator if you think this decision was a mistake.'],
+  unregistered: ['No membership found', 'Complete your profile to request choir membership.'],
   unavailable: ['Unable to verify access', 'Check your connection and reload this page.'],
 }
 
@@ -134,6 +135,8 @@ export function AccountStatus({ status, auth }: { status: Exclude<Access, 'activ
   return <section className="account-panel">
     <h1>{title}</h1>
     <p>{detail}</p>
+    {status === 'unregistered' &&
+      <Link className="primary-action" to={entryRoutes.register.path}>Complete registration</Link>}
     <SignOut auth={auth} />
   </section>
 }

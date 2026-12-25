@@ -1,6 +1,6 @@
 # COR CHOIR STAR
 
-Mobile-first COR CHOIR app for Chapel of Redemption Choir, UNIZIK Permanent Site. This repository is independent of COR-CHOIR. The welcome page at `/` links to `/register` and `/sign-in`. Sign-in and password recovery use the local emulators. The member shell at `/home` requires active status. Registration is reserved for COR-04.
+Mobile-first COR CHOIR app for Chapel of Redemption Choir, UNIZIK Permanent Site. This repository is independent of COR-CHOIR. The welcome page at `/` links to `/register` and `/sign-in`. Sign-in and password recovery use the local emulators. The member shell at `/home` requires active status. Registration and administrator review run against local emulators.
 
 ## Local development
 
@@ -17,13 +17,15 @@ Run `npm run build` then `npm run preview` to check the installable app on local
 ## Synthetic tests
 
 - `npm run check` runs lint, unit tests, TypeScript, the PWA build, Chromium tests and local Auth/Firestore integration tests. CI runs the same sequence. First use downloads the Firestore emulator. Stop any manually running emulators first.
-- For manual testing, start `npm run emulators` and run `VITE_USE_EMULATORS=true npm run dev` in a second terminal. The client connects to Auth on loopback port 9099 in this mode only. Firestore on port 8080 allows only a single-document read of the current user’s own status. Use synthetic data only.
+- For manual testing, start `npm run emulators` and run `VITE_USE_EMULATORS=true npm run dev` in a second terminal. The client connects to Auth on loopback port 9099 in this mode only. Firestore on port 8080 enforces the membership rules described in [SECURITY.md](docs/SECURITY.md). Use synthetic data only.
 - The demo ID needs no cloud credentials. Regular dev and production builds stay signed out. No server, private media, push or deployment integration is configured.
 
 ## Account flows
 
-For a local walkthrough, use the two emulator commands above. Open `/sign-in`, choose **Continue with Google**, and generate a synthetic account in the emulator popup. A new account has no membership document and cannot enter the member area. Use **Sign out** to switch accounts. The password recovery screen requests a Firebase reset email. Only the emulator generates a test link, with no email delivery.
+For a local walkthrough, use the two emulator commands above. Open `/sign-in`, choose **Continue with Google**, and generate a synthetic account in the emulator popup. Choose **Complete registration** to provide a name, SATB voice part and consent. Alternatively, begin at `/register` with a synthetic email and password. An interrupted application can resume after sign-in. Pending accounts stay outside the member area until approval. Use **Sign out** to switch accounts. The password recovery screen requests a Firebase reset email. Only the emulator generates a test link, with no email delivery.
 
-Run `npm run test:rules` with the manual emulators stopped for the full synthetic sign-in tests. The suite creates throwaway accounts and trusted status fixtures, checks password recovery and Google popup handling, and simulates approval and suspension. It starts and stops its own emulators and Vite server. No test account or privileged writer ships in the app.
+Run `npm run test:rules` with the manual emulators stopped for the full synthetic sign-in tests. The suite creates throwaway accounts and trusted status fixtures, checks password recovery and Google popup handling, and uses separate browser sessions to test registration, duplicate protection, approval, rejection and suspension. It starts and stops its own emulators and Vite server. No test account or privileged writer ships in the app.
+
+An active administrator sees **More → Membership requests**. The queue shows up to 20 pending applications and refills after each decision. Check the applicant against the roster, then choose **Approve** or **Reject** and confirm. The automated tests seed a synthetic administrator in the emulator only. There is no public administrator signup or automatic first-user promotion.
 
 Read [AGENTS.md](AGENTS.md), the [command registry](docs/PROMPT_REGISTRY.md), [specification](docs/SPECIFICATION.md), [free-tier policy](docs/FREE_TIER_POLICY.md) and [development status](docs/DEVELOPMENT_STATUS.md) before starting another stage.

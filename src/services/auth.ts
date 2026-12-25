@@ -9,6 +9,7 @@ export const signedOut: AuthService = {
     listener(null)
     return () => {}
   },
+  createAccount: unavailable,
   signIn: unavailable,
   signInWithGoogle: unavailable,
   resetPassword: unavailable,

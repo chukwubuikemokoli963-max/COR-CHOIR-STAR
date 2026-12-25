@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { entryRoutes } from './registry'
 import logo from '../assets/cor-logo.jpg'
@@ -18,15 +18,5 @@ export function Welcome() {
       Get Started <ArrowRight size={20} aria-hidden />
     </Link>
     <p className="account">Already have an account? <Link to={entryRoutes.signIn.path}>Sign in</Link></p>
-  </section>
-}
-
-export function RegistrationPage() {
-  return <section className="welcome">
-    <h1>Register</h1>
-    <p className="choir-name">Registration is coming soon.</p>
-    <Link className="primary-action" to={entryRoutes.welcome.path}>
-      <ArrowLeft size={20} aria-hidden /> Back to welcome
-    </Link>
   </section>
 }

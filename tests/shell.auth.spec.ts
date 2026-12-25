@@ -24,8 +24,8 @@ async function fixture(request: APIRequestContext) {
   })
   expect(result.ok()).toBeTruthy()
   const { localId } = await result.json()
-  const status = (value: string) => env.withSecurityRulesDisabled(async context => {
-    await setDoc(doc(context.firestore(), 'accountStatus', localId), { status: value })
+  const status = (value: string, role = 'member') => env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'accountStatus', localId), { status: value, role })
   })
   return { email, password, status }
 }
@@ -121,4 +121,73 @@ test('simulated Google login without a status document cannot enter the shell', 
   await popup.locator('button[type=submit]').click()
   await expect(page.getByRole('heading')).toHaveText('No membership found')
   await expect(page.getByRole('navigation')).toHaveCount(0)
+})
+
+async function createAccount(page: Page, email: string) {
+  const password = randomUUID()
+  await page.goto('/register')
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+for (const action of ['Approve', 'Reject'] as const) {
+  test(`registration and live administrator decision — ${action}`, async ({ page, browser, request }) => {
+    test.setTimeout(60000)
+    const admin = await fixture(request)
+    await admin.status('active', 'administrator')
+    const email = randomUUID() + '@example.test'
+    await createAccount(page, email)
+    await expect(page.getByRole('heading', { name: 'Choir profile' })).toBeVisible()
+    await page.getByLabel('Full name').fill('Test Singer')
+    await page.getByLabel('Alto').check()
+    const consent = page.getByRole('checkbox')
+    await expect(consent).not.toBeChecked()
+    const submit = page.getByRole('button', { name: 'Submit for approval' })
+    await submit.click()
+    await expect(consent).toBeFocused()
+    await consent.check()
+    await submit.click()
+    await expect(page.getByRole('heading')).toHaveText('Awaiting approval')
+    await page.goto('/register')
+    await expect(page).toHaveURL('/account-status')
+
+    const reviewer = await browser.newPage()
+    try {
+      await login(reviewer, admin)
+      await reviewer.getByRole('link', { name: 'More' }).click()
+      const row = reviewer.getByRole('listitem').filter({ hasText: email })
+      await expect(row).toContainText('Test Singer')
+      await expect(row).toContainText('Alto')
+      await row.getByRole('button', { name: action }).click()
+      await row.getByRole('button', { name: 'Cancel' }).click()
+      await expect(page.getByRole('heading')).toHaveText('Awaiting approval')
+      await row.getByRole('button', { name: action }).click()
+      await row.getByRole('button', { name: /Confirm/ }).click()
+      await expect(row).toHaveCount(0)
+      if (action === 'Approve') {
+        await expect(page).toHaveURL('/home')
+        await page.getByRole('link', { name: 'More' }).click()
+        await expect(page.getByRole('heading')).toHaveText('More')
+        await expect(page.getByText('Membership requests')).toHaveCount(0)
+      } else {
+        await expect(page.getByRole('heading')).toHaveText('Registration declined')
+        await page.goto('/home')
+        await expect(page).toHaveURL('/account-status')
+      }
+    } finally {
+      await reviewer.close()
+    }
+  })
+}
+
+test('an existing email cannot register twice and an unfinished profile can resume', async ({ page, request }) => {
+  const member = await fixture(request)
+  await createAccount(page, member.email.toUpperCase())
+  await expect(page.getByRole('alert')).toContainText('If you already registered')
+  await login(page, member)
+  await page.getByRole('link', { name: 'Complete registration' }).click()
+  await expect(page.getByRole('heading')).toHaveText('Choir profile')
+  await expect(page.getByText(member.email)).toBeVisible()
 })
