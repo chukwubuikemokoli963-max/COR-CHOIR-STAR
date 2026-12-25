@@ -1,0 +1,2 @@
+# Deployment
+Pending COR-00 feasibility and COR-01 scaffold. Use separate Firebase Spark project, approved CI credentials in secret storage, preview/testing before release, quota checks and recovery plan. No production deployment or paid provisioning without approval.
