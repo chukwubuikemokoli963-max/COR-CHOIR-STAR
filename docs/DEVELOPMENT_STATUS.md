@@ -111,3 +111,13 @@ Open a published rehearsal to see its date, venue, schedule and notes. Open Prac
 Local npm run check passed all 61 tests, including 17 emulator and 32 signed-in phone and desktop checks. Coverage includes draft and suspended access, schedule order, playback and withdrawn plans.
 
 Synthetic data only. The existing local media limitations remain. No billing, deployment or live provisioning. The owner also requested COR-13.
+
+## COR-13
+
+Implementation commit 8330d2f21b50021cb6aa3f15ad92428e5c4e9797 on feat/cor-13-events.
+
+Events shows published dates, WAT times and venues. Type and month filters persist in the URL and apply before pagination. Shared date rows and period controls serve both lists.
+
+Local npm run check passed all 67 tests including nine unit, six public browser, eighteen emulator and thirty-four signed-in browser checks. Tested Lagos month boundaries, equal-time paging, filter resets and suspension.
+
+Synthetic fixtures only. New indexes are declared locally and need verification before any release. No live provisioning, billing or deployment. The owner also requested COR-14.
