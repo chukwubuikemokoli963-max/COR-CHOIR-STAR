@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 650 360" width="650" height="360">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#e2a33c"/><stop offset=".45" stop-color="#ffedb4"/><stop offset=".7" stop-color="#edba59"/><stop offset="1" stop-color="#ffea9e"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#ffd889" stop-opacity="0"/><stop offset=".64" stop-color="#ffd889"/><stop offset="1" stop-color="#ffedac" stop-opacity=".6"/>
+    </linearGradient>
+    <path id="star" d="M0 -12 Q1 -1 9 0 Q1 1 0 12 Q-1 1 -9 0 Q-1 -1 0 -12"/>
+    <path id="note" d="M0 0v-48q22 19 10 32q5 -13 -7 -18v37c-1 10-21 11-20 2q1 -8 17 -5"/>
+    <path id="staff" d="M0 297 C235 327 218 68 425 142 S606 196 715 72"/>
+  </defs>
+  <g fill="none" stroke="url(#fade)">
+    <g opacity=".5">
+      <use xlink:href="#staff"/><use xlink:href="#staff" y="16"/><use xlink:href="#staff" y="32"/>
+      <use xlink:href="#staff" y="48"/><use xlink:href="#staff" y="64"/>
+    </g>
+    <g opacity=".25" stroke-width=".8">
+      <path d="M0 345 Q210 410 375 261 T700 310"/>
+      <path d="M0 348 Q210 403 375 265 T700 301"/>
+      <path d="M0 351 Q210 396 375 269 T700 292"/>
+      <path d="M0 354 Q210 389 375 273 T700 283"/>
+      <path d="M0 357 Q210 382 375 277 T700 274"/>
+      <path d="M0 360 Q210 375 375 281 T700 265"/>
+      <path d="M0 363 Q210 368 375 285 T700 256"/>
+      <path d="M0 366 Q210 361 375 289 T700 247"/>
+      <path d="M0 369 Q210 354 375 293 T700 238"/>
+      <path d="M0 372 Q210 347 375 297 T700 229"/>
+      <path d="M0 375 Q210 340 375 301 T700 220"/>
+      <path d="M0 378 Q210 333 375 305 T700 211"/>
+      <path d="M0 381 Q210 326 375 309 T700 202"/>
+      <path d="M0 384 Q210 319 375 313 T700 193"/>
+      <path d="M0 387 Q210 312 375 317 T700 184"/>
+      <path d="M0 390 Q210 305 375 321 T700 175"/>
+      <path d="M0 393 Q210 298 375 325 T700 166"/>
+      <path d="M0 396 Q210 291 375 329 T700 157"/>
+      <path d="M0 399 Q210 284 375 333 T700 148"/>
+      <path d="M0 402 Q210 277 375 337 T700 139"/>
+    </g>
+  </g>
+  <g fill="url(#gold)">
+    <g transform="translate(393 33) rotate(-10)">
+      <path d="M8 197C-21 186 -19 145 14 140C70 131 75 215 10 218C-55 221 -76 161 -41 117C-18 88 39 66 24 17C-2 31 -3 69 4 110L25 248C32 294 -34 306 -35 268C-35 245 -3 246 -5 266Q-6 279 -20 280C-10 294 26 281 20 249L-3 103C-10 61 -5 21 21 1C45 23 45 75 4 109C-17 128 -53 149 -48 178C-43 206 -12 219 14 213C60 203 43 143 9 158Q-12 166 8 197Z"/>
+    </g>
+    <use xlink:href="#note" transform="translate(281 189) rotate(9) scale(1.2)"/>
+    <use xlink:href="#note" transform="translate(602 202) rotate(22) scale(1.2)"/>
+    <path transform="translate(506 217) rotate(12)" d="M0 0V-56L49 -75V-15C45 -4 23 -5 27 -16Q31 -25 45 -21V-60L4 -44V2C0 14 -22 11 -18 2Q-14 -7 0 -5Z"/>
+    <use xlink:href="#star" x="344" y="88"/><use xlink:href="#star" x="536" y="82"/>
+    <use xlink:href="#star" x="323" y="269"/><use xlink:href="#star" x="555" y="270"/>
+    <use xlink:href="#star" x="224" y="217"/>
+    <circle cx="258" cy="110" r="2"/><circle cx="360" cy="237" r="2.4"/><circle cx="569" cy="120" r="2"/>
+    <circle cx="312" cy="75" r="1.5"/><circle cx="489" cy="94" r="1.8"/><circle cx="482" cy="274" r="2"/>
+  </g>
+</svg>
