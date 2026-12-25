@@ -44,4 +44,8 @@ A successful online membership check establishes access in memory. Offline fallb
 
 ## COR-11 rehearsal access
 
-Only active accounts may query published rehearsal documents. The maximum query limit is eleven. Client writes and individual document reads remain denied. Store only member-visible information in the rehearsal list documents. The app resolves linked music IDs against the published catalog, and opening a title checks song permissions again.
+Only active accounts may query published rehearsal documents. The maximum query limit is eleven. Client writes remain denied. Store only member-visible information in the rehearsal list documents. The app resolves linked music IDs against the published catalog, and opening a title checks song permissions again.
+
+## COR-12 rehearsal plans
+
+Active accounts may read an individual published rehearsal and the matching `rehearsalDetails` document. Rules deny plan queries, direct access to drafts and client writes. Only member-facing schedules and notes belong in a plan. Each linked song and file requires its own permission check. No participation records are collected.

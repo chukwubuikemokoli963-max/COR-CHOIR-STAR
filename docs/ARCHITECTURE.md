@@ -38,3 +38,7 @@ The download adapter uses Cache Storage named `cor-scores-v1-{encodedUid}`. Keys
 Upcoming includes the current instant. Past uses a strict earlier-than comparison. The client fixes the cutoff at mount or period change so that it does not drift between pages. Reload for a new cutoff. The cursor uses the start time and document ID in the same direction. Ascending and descending composite indexes are declared locally and require live verification. Display dates use Africa/Lagos.
 
 The list requests up to eleven documents for each ten rows. Expanding Linked music queries up to ten score IDs per page using the catalog's publication and scoreId index. The adapter restores rehearsal order and skips missing, duplicate and unpublished scores. Collapsed rows do not request music. A hundred members each viewing one page and expanding one row could return up to 2,100 documents before rule dependencies or retries.
+
+## Rehearsal details
+
+The detail route retrieves the published rehearsal and its optional plan in parallel. Schedule entries sort by start time. A missing plan still permits access to linked scores. Expanding practice materials resolves ten score IDs at a time and loads the selected song using the existing song and media adapters. Closing the panel unmounts the player and viewer. The list and detail routes use the same rehearsal navigation item.
