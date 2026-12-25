@@ -25,7 +25,7 @@ The library checks Cache Storage for a PDF or recording saved for this user and 
 
 ## Song details
 
-The Music route accepts a single score ID. The details adapter retrieves the published catalog entry and its optional companion document from the server. A missing companion leaves the title and credits usable. Denied requests show a retry option. Performance history reads the events collection using an array membership filter, publication flag and descending start time. A failed events query does not block the score. Only member-visible fields belong on published event documents. Event detail navigation is reserved for COR-14.
+The Music route accepts a single score ID. The details adapter retrieves the published catalog entry and its optional companion document from the server. A missing companion leaves the title and credits usable. Denied requests show a retry option. Performance history reads the events collection using an array membership filter, publication flag and descending start time. A failed events query does not block the score. Only member-visible fields belong on published event documents. Each performance now links to the matching event.
 
 ## Media in local development
 
@@ -48,3 +48,9 @@ The detail route retrieves the published rehearsal and its optional plan in para
 Events and rehearsals share period buttons, date stamps and venue rows. Event URLs store non-sensitive filter values only. Each filter change resets the timestamp cutoff and cursor. Calendar months start at 00:00 WAT and end at the start of the next month. Upcoming includes the cutoff instant. Past excludes it. An empty interval requires no Firestore request.
 
 Published event queries combine an optional type equality with a start-time range. The cursor orders by start time and ID. Each page shows nine rows with a tenth document for lookahead under the existing event rule. A hundred first-page requests can return up to 1,000 documents before rule lookups, index charges or retries. The new composite indexes need verification before live use.
+
+## Event details
+
+The Events route fetches one published event and its optional matching details document. Missing optional fields have empty states. Rehearsals and events share the lookup of up to ten published scores at a time, preserving the supplied order. Only performedScoreIds drives song performance history.
+
+The client builds a UTF-8 iCalendar file with a stable UID derived from the event ID, UTC timestamps, CRLF separators, escaped text and lines folded at 75 octets. Calendar export omits DTEND when a later finish is unavailable. The export link uses a temporary blob URL revoked on unmount. No calendar provider, third-party API or background job is involved.

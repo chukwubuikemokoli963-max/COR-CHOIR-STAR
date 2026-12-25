@@ -27,3 +27,4 @@
   .song-columns { display: block; }
   .song section { padding: 16px; }
 }
+.performance-link { color: var(--burgundy); text-decoration: underline; text-underline-offset: 3px; }
