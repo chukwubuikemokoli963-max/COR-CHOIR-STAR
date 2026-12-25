@@ -100,4 +100,14 @@ Rehearsals shows upcoming and past practices, WAT dates and times, venues and ex
 
 Local npm run check passed all 58 tests including 16 emulator checks and 30 authenticated phone and desktop checks. Covered same-time pagination, period changes, withdrawn music, access rules and navigation into song details. Reviewed the layout at 375px and 1200px.
 
-Only synthetic data was used. Live indexes and quotas remain unverified. No live provisioning, billing or deployment. Awaiting approval before COR-12. COR-12 through COR-23 pending.
+Only synthetic data was used. Live indexes and quotas remain unverified. No live provisioning, billing or deployment.
+
+## COR-12
+
+Implementation commit 8bde8d2a1520f03158222802c2fa91e3d9e5dafd on feat/cor-12-rehearsal-details.
+
+Open a published rehearsal to see its date, venue, schedule and notes. Open Practice Materials offers a song selector and the existing authorized playback, PDF and download controls. No attendance tracking was added.
+
+Local npm run check passed all 61 tests, including 17 emulator and 32 signed-in phone and desktop checks. Coverage includes draft and suspended access, schedule order, playback and withdrawn plans.
+
+Synthetic data only. The existing local media limitations remain. No billing, deployment or live provisioning. The owner also requested COR-13.
