@@ -21,8 +21,16 @@ export type ChoirModule = {
   extensions?: Partial<Record<'widget' | 'settings' | 'admin', ComponentType>>
 }
 
+export const entryRoutes = {
+  welcome: { path: '/', label: 'Welcome' },
+  signIn: { path: '/sign-in', label: 'Sign in' },
+  register: { path: '/register', label: 'Register' },
+} as const
+
+export const homePath = '/home'
+
 const modules: readonly ChoirModule[] = [
-  { path: '/', label: 'Home', icon: House },
+  { path: homePath, label: 'Home', icon: House },
   { path: '/rehearsals', label: 'Rehearsals', icon: MicVocal, flag: 'rehearsals', shortcut: true },
   { path: '/music', label: 'Music', icon: Music2, flag: 'music', shortcut: true },
   { path: '/events', label: 'Events', icon: CalendarDays, flag: 'events', shortcut: true },
@@ -35,3 +43,4 @@ export function enabledModules(overrides: Partial<Flags> = {}) {
 }
 
 export const navigation = enabledModules()
+export const routes = [...Object.values(entryRoutes), ...navigation]
