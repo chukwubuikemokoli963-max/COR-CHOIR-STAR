@@ -141,7 +141,16 @@ export type EventType = typeof eventTypes[number]
 export type EventFilter = { period: Period; type: EventType | ''; month: string }
 export type ChoirEvent = { id: string; startsAt: number; title: string; venue: string; type: string }
 export type EventCursor = Pick<ChoirEvent, 'id' | 'startsAt'>
+export type ProgrammeItem = { title: string; startsAt?: number }
+export type EventPlan = ChoirEvent & {
+  endsAt?: number
+  description: string
+  programme: ProgrammeItem[]
+  scoreIds: string[]
+}
 export interface EventService {
+  load(id: string): Promise<EventPlan>
+  music(ids: string[]): Promise<LinkedScore[]>
   page(filter: EventFilter, now: number, after?: EventCursor): Promise<{
     items: ChoirEvent[]; next?: EventCursor
   }>

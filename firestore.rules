@@ -59,7 +59,12 @@ service cloud.firestore {
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 11 && resource.data.published == true;
     }
+    match /eventDetails/{id} {
+      allow get: if request.auth != null && active(request.auth.uid)
+        && get(/databases/$(database)/documents/events/$(id)).data.published == true;
+    }
     match /events/{id} {
+      allow get: if request.auth != null && active(request.auth.uid) && resource.data.published == true;
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 10 && resource.data.published == true;
     }

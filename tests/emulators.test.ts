@@ -364,3 +364,24 @@ it('denies event listing after suspension and blocks client publishing', async (
   await setAccess('reader13', 'member', 'suspended')
   await assertFails(getDocs(request))
 })
+
+it('keeps event descriptions and programme private when unpublished or access is lost', async () => {
+  await setAccess('viewer14', 'member')
+  const db = applicant('viewer14')
+  await env.withSecurityRulesDisabled(async context => {
+    const local = context.firestore()
+    for (const id of ['posted14', 'hidden14']) {
+      await setDoc(doc(local, 'events', id), { published: id === 'posted14' })
+      await setDoc(doc(local, 'eventDetails', id), { description: 'Synthetic description' })
+    }
+  })
+  for (const path of ['events', 'eventDetails']) {
+    await assertSucceeds(getDoc(doc(db, path, 'posted14')))
+    await assertFails(getDoc(doc(db, path, 'hidden14')))
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), path, 'posted14')))
+    await assertFails(setDoc(doc(db, path, 'posted14'), { published: true }))
+  }
+  await assertFails(getDocs(query(collection(db, 'eventDetails'), limit(1))))
+  await setAccess('viewer14', 'member', 'suspended')
+  await assertFails(getDoc(doc(db, 'eventDetails/posted14')))
+})

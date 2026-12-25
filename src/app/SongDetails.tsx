@@ -4,7 +4,7 @@ import { ArrowLeft, FileMusic, Headphones, History, Music2 } from 'lucide-react'
 import { PracticeMaterials } from './Media'
 import type { SongService, StorageService } from '../services/contracts'
 import { Resource } from '../ui/Resource'
-import { musicPath } from './registry'
+import { eventLink, flags, musicPath } from './registry'
 import './song.css'
 
 const date = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' })
@@ -37,7 +37,9 @@ export function SongDetails({ service, storage }: { service: SongService; storag
         <Resource load={history} label="performances">{events => events.length
           ? <ol>{events.map(event => <li key={event.id}>
             <time dateTime={new Date(event.startsAt).toISOString()}>{date.format(event.startsAt)}</time>
-            <div><strong>{event.title}</strong><div>{event.venue}</div></div>
+            <div><strong>{flags.events ? <Link className="performance-link" to={eventLink(event.id)}>
+              {event.title}
+            </Link> : event.title}</strong><div>{event.venue}</div></div>
           </li>)}</ol>
           : <p>No performances recorded.</p>}</Resource>
       </section>

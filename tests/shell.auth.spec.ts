@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { testPDF, silence } from './sampleMedia'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
@@ -650,4 +651,52 @@ test('events filter by period, type and Lagos month before paging', async ({ pag
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Archive concert')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('event details connect programme, calendar export, repertoire and performance history', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await songFixture()
+  const start = Date.UTC(2023, 3, 23, 15)
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    await setDoc(doc(db, 'events/Past recital'), {
+      title: 'Past recital', type: 'Outreach', venue: 'Chapel, UNIZIK', published: true,
+      startsAt: start, endsAt: start + 3600000, performedScoreIds: ['score-0'],
+    })
+    await setDoc(doc(db, 'eventDetails/Past recital'), {
+      description: 'Choir outreach and recital.', programme: ['Welcome', { title: 'Choir set', startsAt: start + 600000 }],
+      scoreIds: ['draft14', 'score-0', 'score-0', 'missing14'],
+    })
+    await setDoc(doc(db, 'scores/draft14'), { scoreId: 'draft14', published: false, title: 'Unpublished' })
+  })
+  await login(page, member)
+  await expect(page).toHaveURL('/home')
+  await page.goto('/events?period=Past&type=Outreach&month=2023-04')
+  await page.getByRole('link', { name: 'Past recital' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Past recital')
+  await expect(page.getByText('Choir outreach and recital.')).toBeVisible()
+  const items = page.getByRole('region', { name: 'Programme' }).getByRole('listitem')
+  await expect(items.first()).toContainText('Welcome')
+  await expect(items.last()).toContainText('Choir set')
+  const downloads = page.waitForEvent('download')
+  await page.getByRole('link', { name: /Export calendar/ }).click()
+  const download = await downloads
+  expect(download.suggestedFilename()).toBe('cor-choir-event.ics')
+  const calendar = await readFile(await download.path(), 'utf8')
+  expect(calendar).toContain('SUMMARY:Past recital\r\n')
+  expect(calendar).toContain('DTSTART:20230423T150000Z\r\nDTEND:20230423T160000Z')
+  expect(calendar).toContain('LOCATION:Chapel\\, UNIZIK')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('link', { name: 'Back to events' }).click()
+  await expect(page.getByLabel('Month')).toHaveValue('2023-04')
+  await page.getByRole('link', { name: 'Past recital' }).click()
+  const repertoire = page.getByRole('region', { name: 'Repertoire' }).getByRole('link')
+  await expect(repertoire).toHaveCount(1)
+  await repertoire.click()
+  await expect(page).toHaveURL('/music/score-0')
+  await page.getByRole('link', { name: 'Past recital' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Past recital')
+  await page.goto('/events/missing')
+  await expect(page.getByRole('alert')).toContainText('Could not load event details')
 })

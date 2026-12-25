@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-14 Add event programmes, linked repertoire and calendar export.
 - COR-13 Add filtered upcoming and past event lists.
 - COR-12 Add rehearsal plans and in-page practice materials.
 - COR-11 List upcoming and past rehearsals with linked music.

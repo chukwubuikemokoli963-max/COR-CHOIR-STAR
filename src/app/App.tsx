@@ -7,6 +7,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
 import { Home } from './Home'
+import { EventDetails } from './EventDetails'
 import { Events } from './Events'
 import { RehearsalDetails } from './RehearsalDetails'
 import { Rehearsals } from './Rehearsals'
@@ -17,7 +18,7 @@ import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { directoryRoute, downloadsRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
+import { directoryRoute, downloadsRoute, entryRoutes, eventRoute, flags, homePath, morePath, navigation, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -114,6 +115,8 @@ export function App() {
               ? <ChoirProfile auth={auth} service={registration} />
               : <CreateAccount auth={auth} />
           } />
+          {flags.events && services.events &&
+            <Route path={eventRoute.path} element={<EventDetails service={services.events} />} />}
           {flags.rehearsals && services.rehearsals &&
             <Route path={rehearsalRoute.path} element={<RehearsalDetails service={services.rehearsals}
               songs={services.songs} storage={services.storage} />} />}

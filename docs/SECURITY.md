@@ -49,3 +49,7 @@ Only active accounts may query published rehearsal documents. The maximum query 
 ## COR-12 rehearsal plans
 
 Active accounts may read an individual published rehearsal and the matching `rehearsalDetails` document. Rules deny plan queries, direct access to drafts and client writes. Only member-facing schedules and notes belong in a plan. Each linked song and file requires its own permission check. No participation records are collected.
+
+## COR-14 event plans and exports
+
+Only active accounts may retrieve a published event and its matching details. Unpublishing the event blocks new reads of the details. Collection scans of eventDetails and client writes remain denied. Calendar text is escaped before serialization. Programme entries, file references, private media, membership identifiers and credentials are excluded. A downloaded calendar file belongs to the member and survives sign-out. Revoking membership cannot recall an exported file.

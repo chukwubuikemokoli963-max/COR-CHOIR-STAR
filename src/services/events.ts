@@ -1,6 +1,8 @@
 import {
-  collection, documentId, getDocsFromServer, limit, orderBy, query, startAfter, where, type Firestore,
+  collection, doc, documentId, getDocFromServer, getDocsFromServer, limit, orderBy, query, startAfter, where, type Firestore,
 } from 'firebase/firestore'
+import { publishedMusic, scoreIds } from './repertoire'
+import { readProgramme, validId } from './schedule'
 import type { EventService } from './contracts'
 import { eventRange } from './eventDates'
 
@@ -8,6 +10,27 @@ const pageSize = 9
 
 export function eventService(db: Firestore): EventService {
   return {
+    async load(id) {
+      if (!validId(id)) throw new Error('Invalid event ID')
+      const [event, details] = await Promise.all([
+        getDocFromServer(doc(db, 'events', id)),
+        getDocFromServer(doc(db, 'eventDetails', id)),
+      ])
+      const start = event.get('startsAt')
+      const end = event.get('endsAt')
+      if (!event.exists() || !Number.isSafeInteger(start) || Math.abs(start) > 8.64e15) {
+        throw new Error('Event unavailable')
+      }
+      return {
+        id, title: event.get('title') || 'Choir event', type: event.get('type') || '',
+        startsAt: start, venue: event.get('venue') || '',
+        endsAt: Number.isSafeInteger(end) && end > start && end <= 8.64e15 ? end : undefined,
+        description: typeof details.get('description') === 'string' ? details.get('description') : '',
+        programme: readProgramme(details.get('programme')),
+        scoreIds: scoreIds(details.get('scoreIds') ?? event.get('performedScoreIds')),
+      }
+    },
+    music: ids => publishedMusic(db, ids),
     async page(filter, now, after) {
       const { from, until } = eventRange(filter, now)
       if (from >= until) return { items: [] }

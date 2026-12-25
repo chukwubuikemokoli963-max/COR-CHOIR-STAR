@@ -79,3 +79,11 @@ Select a rehearsal title to view the plan. A trusted emulator writer can supply 
 Open **Events** to browse Upcoming or Past, choose an event type and optionally set a month. Clear filters resets both filters within the current period. The URL preserves the selected filters. Dates, times and month boundaries use West Africa Time.
 
 Use trusted synthetic emulator entries under `events/{id}` with `title`, `venue`, `published`, `startsAt` (UTC epoch milliseconds) and `type`. Supported types are Service, Concert, Outreach, Wedding, Meeting and Other. Existing entries without a type appear under All types.
+
+## Event details and calendar export
+
+Open an event title to see the description, programme and repertoire. The event's back link returns to the selected period, month and type. Song titles open the music library detail screen. A recorded performance links from the song back to the event.
+
+Use the matching `eventDetails/{id}` document for optional plain-text `description`, ordered `programme` and `scoreIds`. Programme entries may be plain titles or objects with a title and optional UTC epoch millisecond startsAt. Include optional endsAt on the parent event for a known finish. If scoreIds is absent, the app uses the event's recorded performedScoreIds. Planning a song alone never adds a performance to its history.
+
+**Export calendar file (.ics)** downloads a private event for import in a calendar app. The file includes the event title, start, optional finish, venue and description. Keep it private. The file is a snapshot and does not receive subsequent changes or cancellation notices.

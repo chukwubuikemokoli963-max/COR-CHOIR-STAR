@@ -1,15 +1,11 @@
 import {
   collection, doc, documentId, getDocFromServer, getDocsFromServer, limit, orderBy, query, startAfter, where, type Firestore,
 } from 'firebase/firestore'
+import { publishedMusic, scoreIds } from './repertoire'
 import { readSchedule, validId } from './schedule'
 import type { RehearsalService } from './contracts'
 
 const pageSize = 10
-
-function scoreIds(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return [...new Set(value.filter(validId))]
-}
 
 export function rehearsalService(db: Firestore): RehearsalService {
   const published = where('published', '==', true)
@@ -41,12 +37,6 @@ export function rehearsalService(db: Firestore): RehearsalService {
       const next = result.size > pageSize && last ? { id: last.id, startsAt: last.startsAt } : undefined
       return { items, next }
     },
-    async music(ids) {
-      if (!ids.length) return []
-      const results = await getDocsFromServer(query(collection(db, 'scores'), published,
-        where('scoreId', 'in', ids), limit(pageSize)))
-      const titles = new Map(results.docs.map(row => [row.id, row.get('title')]))
-      return ids.flatMap(id => titles.has(id) ? [{ id, title: titles.get(id) }] : [])
-    },
+    music: ids => publishedMusic(db, ids),
   }
 }

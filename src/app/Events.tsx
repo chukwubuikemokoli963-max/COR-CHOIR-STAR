@@ -1,12 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
 import { CalendarDays, X } from 'lucide-react'
-import { useSearchParams } from 'react-router'
+import { eventLink } from './registry'
+import { useLocation, useSearchParams } from 'react-router'
 import { eventTypes, type EventCursor, type EventFilter, type EventService } from '../services/contracts'
 import { CalendarRow, PeriodTabs } from '../ui/CalendarList'
 import { Pagination } from '../ui/ListControls'
 import { Resource } from '../ui/Resource'
 
 function EventResults({ service, filter }: { service: EventService; filter: EventFilter }) {
+  const { search } = useLocation()
   const [now] = useState(Date.now)
   const [history, move] = useState<EventCursor[]>([])
   const top = useRef<HTMLDivElement>(null)
@@ -14,7 +16,7 @@ function EventResults({ service, filter }: { service: EventService; filter: Even
   return <div ref={top} tabIndex={-1}>
     <Resource key={history.length} load={load} label="events">{({ items, next }) => <>
       {items.length ? <ol aria-label={filter.period + ' events'}>
-        {items.map(item => <CalendarRow key={item.id} item={item} />)}
+        {items.map(item => <CalendarRow key={item.id} item={item} to={eventLink(item.id) + search} />)}
       </ol> : <div className="calendar-empty">
         <CalendarDays size={34} aria-hidden />
         <p role="status">{history.length ? 'No more events.' : filter.type || filter.month

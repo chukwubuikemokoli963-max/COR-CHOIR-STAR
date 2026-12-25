@@ -121,3 +121,13 @@ Events shows published dates, WAT times and venues. Type and month filters persi
 Local npm run check passed all 67 tests including nine unit, six public browser, eighteen emulator and thirty-four signed-in browser checks. Tested Lagos month boundaries, equal-time paging, filter resets and suspension.
 
 Synthetic fixtures only. New indexes are declared locally and need verification before any release. No live provisioning, billing or deployment. The owner also requested COR-14.
+
+## COR-14
+
+Implementation commit fcffa7ab9eb6c98685a715c1d4e71c208504fa18 on feat/cor-14-event-details.
+
+Published event pages show the description, programme, venue and linked scores. Event lists retain their filters on return. Performance history links back to the recorded event. Members can download a private iCalendar snapshot without a calendar provider.
+
+Local npm run check passed all 74 tests, including 13 unit, six public browser, 19 emulator and 36 signed-in phone and desktop checks. Also inspected a downloaded calendar file and verified the WAT and UTC times at phone and desktop widths.
+
+Only synthetic data was used. Exports do not sync or receive later cancellations. No live provisioning, billing or deployment. Awaiting approval before COR-15. COR-15 through COR-23 pending.
