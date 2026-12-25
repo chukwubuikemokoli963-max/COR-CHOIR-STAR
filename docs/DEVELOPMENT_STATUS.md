@@ -70,4 +70,14 @@ Music includes case-insensitive title prefix search, category filters, private f
 
 Local npm run check passed all 45 tests, including six unit tests, six public browser tests, thirteen emulator tests and twenty authenticated phone and desktop tests. Coverage includes access rules, duplicate titles, withdrawn favorites, reloads and account-specific device status. A separate 13-favorite browser check verified forward and backward paging.
 
-Only synthetic metadata was used. Score publishers must include scoreId matching the document ID. Download status is read-only. Media delivery and downloads remain disabled. Live indexes and free-tier capacity remain unverified. No live provisioning, billing or deployment. Awaiting approval before COR-09. COR-09 through COR-23 pending.
+Only synthetic metadata was used. Score publishers must include scoreId matching the document ID. Download status is read-only. Media delivery and downloads remain disabled. Live indexes and free-tier capacity remain unverified. No live provisioning, billing or deployment.
+
+## COR-09
+
+Implementation commit 1c1b42d9e14d11a69f5085728d96e33b05269b58 on feat/cor-09-song.
+
+Members can open a published score from Music to read credits, lyrics, practice material availability and up to ten recent performances linked by event data.
+
+Local npm run check passed all 48 tests, including denied reads, publication filters and phone and desktop navigation. Only synthetic fixtures were used.
+
+This stage lists PDF, SATB and reference materials. Viewing and playback follow in COR-10. Live private delivery remains blocked under COR-00. No billing, provisioning or deployment. The owner also requested COR-10.
