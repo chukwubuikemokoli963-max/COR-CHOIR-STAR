@@ -1,0 +1,2 @@
+# Architecture
+See SPECIFICATION.md for module boundaries and proposed stack. COR-00 must validate infrastructure before COR-01 scaffolding. Keep domain modules independent of Firebase via typed adapters; register routes, navigation, widgets, settings and admin extensions centrally. Version data migrations; test backward compatibility and recovery.
