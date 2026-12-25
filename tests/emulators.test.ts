@@ -354,3 +354,13 @@ it('protects rehearsal plans with the matching publication and active membership
   await setAccess('member12', 'member', 'suspended')
   await assertFails(getDoc(doc(db, 'rehearsalDetails/public12')))
 })
+
+it('denies event listing after suspension and blocks client publishing', async () => {
+  await setAccess('reader13', 'member')
+  const db = applicant('reader13')
+  const request = query(collection(db, 'events'), where('published', '==', true), where('type', '==', 'Concert'), limit(10))
+  await assertSucceeds(getDocs(request))
+  await assertFails(setDoc(doc(db, 'events/publish13'), { published: true }))
+  await setAccess('reader13', 'member', 'suspended')
+  await assertFails(getDocs(request))
+})

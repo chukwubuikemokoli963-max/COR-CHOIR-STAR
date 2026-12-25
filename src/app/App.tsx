@@ -7,6 +7,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
 import { Home } from './Home'
+import { Events } from './Events'
 import { RehearsalDetails } from './RehearsalDetails'
 import { Rehearsals } from './Rehearsals'
 import { Downloads } from './Media'
@@ -147,6 +148,9 @@ export function App() {
                 </Link>}
                 {session === 'active-admin' && registration && <ReviewQueue service={registration} />}
               </>} />
+            }
+            if (item.flag === "events" && services.events) {
+              return <Route key={item.path} path={item.path} element={<Events service={services.events} />} />
             }
             if (item.flag === "rehearsals" && services.rehearsals) {
               return <Route key={item.path} path={item.path} element={<Rehearsals service={services.rehearsals} />} />

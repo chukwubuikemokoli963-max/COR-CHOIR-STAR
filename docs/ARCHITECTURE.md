@@ -42,3 +42,9 @@ The list requests up to eleven documents for each ten rows. Expanding Linked mus
 ## Rehearsal details
 
 The detail route retrieves the published rehearsal and its optional plan in parallel. Schedule entries sort by start time. A missing plan still permits access to linked scores. Expanding practice materials resolves ten score IDs at a time and loads the selected song using the existing song and media adapters. Closing the panel unmounts the player and viewer. The list and detail routes use the same rehearsal navigation item.
+
+## Events
+
+Events and rehearsals share period buttons, date stamps and venue rows. Event URLs store non-sensitive filter values only. Each filter change resets the timestamp cutoff and cursor. Calendar months start at 00:00 WAT and end at the start of the next month. Upcoming includes the cutoff instant. Past excludes it. An empty interval requires no Firestore request.
+
+Published event queries combine an optional type equality with a start-time range. The cursor orders by start time and ID. Each page shows nine rows with a tenth document for lookahead under the existing event rule. A hundred first-page requests can return up to 1,000 documents before rule lookups, index charges or retries. The new composite indexes need verification before live use.

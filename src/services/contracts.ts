@@ -62,6 +62,7 @@ export interface Services {
   library?: LibraryService
   songs?: SongService
   rehearsals?: RehearsalService
+  events?: EventService
   storage?: StorageService
   notifications?: NotificationService
 }
@@ -133,4 +134,15 @@ export interface RehearsalService {
     items: Rehearsal[]; next?: RehearsalCursor
   }>
   music(ids: string[]): Promise<LinkedScore[]>
+}
+
+export const eventTypes = ['Service', 'Concert', 'Outreach', 'Wedding', 'Meeting', 'Other'] as const
+export type EventType = typeof eventTypes[number]
+export type EventFilter = { period: Period; type: EventType | ''; month: string }
+export type ChoirEvent = { id: string; startsAt: number; title: string; venue: string; type: string }
+export type EventCursor = Pick<ChoirEvent, 'id' | 'startsAt'>
+export interface EventService {
+  page(filter: EventFilter, now: number, after?: EventCursor): Promise<{
+    items: ChoirEvent[]; next?: EventCursor
+  }>
 }

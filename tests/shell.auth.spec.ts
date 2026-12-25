@@ -598,3 +598,56 @@ test('rehearsal details show a schedule, notes and authorized practice controls'
   await page.reload()
   await expect(page.getByRole('alert')).toContainText('Could not load rehearsal details')
 })
+
+test('events filter by period, type and Lagos month before paging', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  const start = Date.UTC(2098, 11, 31, 23)
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const batch = writeBatch(db)
+    for (let index = 0; index < 10; index++) {
+      const name = 'Winter concert ' + index
+      batch.set(doc(db, 'events', name), {
+        published: true, title: name, startsAt: start, venue: 'Recital hall', type: 'Concert',
+      })
+    }
+    batch.set(doc(db, 'events/december13'), {
+      published: true, title: 'December concert', startsAt: start - 1, type: 'Concert',
+    })
+    batch.set(doc(db, 'events/draft13'), { published: false, title: 'Draft', type: 'Concert', startsAt: start })
+    batch.set(doc(db, 'events/service13'), { published: true, title: 'Service', type: 'Service', startsAt: start })
+    batch.set(doc(db, 'events/archive13'), {
+      published: true, title: 'Archive concert', type: 'Concert', startsAt: Date.UTC(1999, 5, 8),
+    })
+    await batch.commit()
+  })
+  await login(page, member)
+  await page.getByRole('navigation').getByRole('link', { name: 'Events' }).click()
+  const month = page.getByLabel('Month')
+  const type = page.getByLabel('Event type')
+  const rows = page.getByRole('listitem')
+  await type.selectOption('Concert')
+  await month.fill('2099-01')
+  await expect(rows).toHaveCount(9)
+  await expect(rows.first()).toContainText('Winter concert 0')
+  await expect(rows.first()).toContainText('Recital hall')
+  await expect(rows.first()).toContainText('WAT')
+  await expect(rows.last()).toContainText('Winter concert 8')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Winter concert 9')
+  await type.selectOption('Service')
+  await expect(rows.first()).toContainText('Service')
+  await expect(page.getByRole('button', { name: 'Previous' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Past' }).click()
+  await expect(page.getByText('No events match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await type.selectOption('Concert')
+  await month.fill('1999-06')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Past' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Archive concert')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
