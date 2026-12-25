@@ -39,6 +39,9 @@ export function registrationService(auth: Auth, db: Firestore): RegistrationServ
       batch.set(doc(db, 'accountStatus', uid), decision === 'approved'
         ? { status: 'active', role: 'member' }
         : { status: 'deactivated', rejected: true })
+      if (decision === 'approved') {
+        batch.set(doc(db, 'profiles', uid), { name, voice, avatar: 'Initials' })
+      }
       if (decision === 'approved' && listed) {
         batch.set(doc(db, 'directory', uid), { name, voice, key: name.toLowerCase() })
         batch.set(doc(db, 'directoryContacts', uid), { email })

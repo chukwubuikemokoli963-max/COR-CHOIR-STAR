@@ -52,6 +52,19 @@ export interface Services {
   data?: DataService
   registration?: RegistrationService
   directory?: DirectoryService
+  profile?: ProfileService
   storage?: StorageService
   notifications?: NotificationService
+}
+
+export const avatars = ['Initials', 'Notes', 'Mic', 'Piano'] as const
+export type ProfileFields = {
+  name: string
+  voice: DirectoryMember['voice'] | ''
+  avatar: typeof avatars[number]
+}
+export type Profile = ProfileFields & { role: Role; status: AccountStatus; email: string; listed: boolean }
+export interface ProfileService {
+  load(): Promise<Profile>
+  save(fields: ProfileFields): Promise<void>
 }

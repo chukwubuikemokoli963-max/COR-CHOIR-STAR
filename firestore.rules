@@ -47,8 +47,33 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/directoryContacts/$(uid)).data.email == resource.data.email);
     }
 
+    function listingMatches(row, profile) {
+      return row == {'name': profile.name, 'voice': profile.voice, 'key': profile.name.lower()};
+    }
+    function validProfile(data) {
+      return data.keys().hasOnly(['name', 'voice', 'avatar'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.name.matches('.*[^ ].*')
+        && data.voice in ['Soprano', 'Alto', 'Tenor', 'Bass']
+        && data.avatar in ['Initials', 'Notes', 'Mic', 'Piano'];
+    }
+    match /profiles/{uid} {
+      allow get: if owner(uid) && active(uid);
+      allow create: if canReview(uid)
+        && get(registrationPath(uid)).data.decision == 'pending'
+        && getAfter(registrationPath(uid)).data.decision == 'approved'
+        && request.resource.data == {'name': get(registrationPath(uid)).data.name,
+          'voice': get(registrationPath(uid)).data.voice, 'avatar': 'Initials'};
+      allow create, update: if owner(uid) && active(uid) && validProfile(request.resource.data)
+        && (!exists(/databases/$(database)/documents/directory/$(uid))
+          || listingMatches(getAfter(/databases/$(database)/documents/directory/$(uid)).data, request.resource.data));
+    }
+
     // The directory can be queried without exposing application or contact data.
     match /directory/{uid} {
+      allow get: if owner(uid) && active(uid);
+      allow update: if owner(uid) && active(uid)
+        && listingMatches(request.resource.data, getAfter(/databases/$(database)/documents/profiles/$(uid)).data);
       allow list: if request.auth != null && active(request.auth.uid) && request.query.limit <= 11;
       allow create: if publishing(uid)
         && request.resource.data == {

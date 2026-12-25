@@ -5,6 +5,7 @@ import {
   sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut,
 } from 'firebase/auth'
 import { connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
+import { profileService } from './profile'
 import { directoryService } from './directory'
 import { registrationService } from './registration'
 import type { Services } from './contracts'
@@ -25,6 +26,7 @@ export function createEmulatorServices(): Services {
   services = {
     registration: registrationService(auth, db),
     directory: directoryService(auth, db),
+    profile: profileService(auth, db),
     auth: {
       async createAccount(email, password) {
         await createUserWithEmailAndPassword(auth, email, password)

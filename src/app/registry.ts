@@ -31,6 +31,7 @@ export const entryRoutes = {
 
 export const homePath = '/home'
 export const morePath = '/more'
+export const profileRoute = { path: morePath + '/profile', label: 'My profile' }
 export const directoryRoute = { path: morePath + '/members', label: 'Members' }
 
 const modules: readonly ChoirModule[] = [
@@ -47,4 +48,4 @@ export function enabledModules(overrides: Partial<Flags> = {}) {
 }
 
 export const navigation = enabledModules()
-export const routes = [...Object.values(entryRoutes), ...navigation, ...(flags.more ? [directoryRoute] : [])]
+export const routes = [...Object.values(entryRoutes), ...navigation, ...(flags.more ? [directoryRoute, profileRoute] : [])]

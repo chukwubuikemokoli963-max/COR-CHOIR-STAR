@@ -40,4 +40,14 @@ Approved by command and implemented at 88b672633f4178f90ee4a7b0ab8c29a06e873979 
 
 Local npm run check passed with ESLint, TypeScript, Vite/Workbox and 37 tests. Six unit tests, six public browser tests, nine emulator integration tests and sixteen authenticated browser tests passed. Tests covered duplicate names across pages, combined filtering, email permissions, publication and suspension of the browsing user.
 
-No provisioning, billing, deployment or real data. The composite index is defined locally and needs verification in any future approved live project. Trusted changes to account status or listing consent must maintain the separate directory records as described in SECURITY.md. COR-00 service limitations remain. Awaiting approval before COR-06. COR-06 through COR-23 pending.
+No provisioning, billing, deployment or real data. The composite index is defined locally and needs verification in any future approved live project. Trusted changes to account status or listing consent must maintain the separate directory records as described in SECURITY.md. COR-00 service limitations remain.
+
+## COR-06
+
+Implementation commit 3f286edfeb1c95954b98f9d373ed062b94e424b4 on feat/cor-06-profile.
+
+Active members can edit their name, voice part and avatar under More → My profile. Existing directory listings update atomically. Role and status remain read-only.
+
+Local npm run check passed all 38 tests, including owner permissions, reload, directory synchronization and phone and desktop regression checks.
+
+Avatars use initials or preset music icons. There is no photo upload. No live provisioning, billing or deployment. The owner also requested COR-07 in the same message.

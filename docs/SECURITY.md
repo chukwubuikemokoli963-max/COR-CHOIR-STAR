@@ -21,3 +21,9 @@ The client fails closed on missing, invalid, cached, pending-write or inaccessib
 - Approval with opt-in atomically creates `directory/{uid}` (name, voice, lowercase name key) and `directoryContacts/{uid}` (email only). Rules compare these fields with the original application. Rejection, an unchecked box and an ordinary member cannot publish a listing. This adds two writes per listed approval.
 - Only active accounts may query the directory. Queries are limited to 11 records, including one lookahead for a 10-member page. No application or contact fields appear in the listing. The client requests one email from the server only on demand. The owner and active administrators may read it while the listed account is active. Contact collection scans are denied. The UI clears the visible address on hide, filter or page change, role loss or sign-out.
 - Listings are separate documents. A trusted operation changing a member to inactive or withdrawing consent must remove the listing and contact document in the same batch. A status-only change blocks new contact reads but does not remove a name from search. The current app does not expose those administrative operations. Private results are not added to the service worker cache.
+
+## COR-06 private profiles
+
+Approval initializes a private profile with the approved name, voice and initials. Only its active owner may retrieve or edit it. Rules restrict the fields and allow only built-in avatars. Role and status come from the separate account record, and email comes from Firebase Auth. Updates to a listed name or voice must agree with the directory in the same transaction. Editing cannot create a listing or change the original registration.
+
+Legacy accounts without a profile can use their existing directory data or enter a name and voice on first edit. No background migration or profile photo upload is needed.

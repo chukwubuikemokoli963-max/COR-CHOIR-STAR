@@ -165,3 +165,22 @@ it('blocks guests and inactive users from listing members or reading contact det
     await assertFails(getDoc(doc(db, 'directoryContacts/listed')))
   }
 })
+
+it('confines profile edits to the active owner and blocks permission changes', async () => {
+  const profile = { name: 'Test Singer', voice: 'Bass', avatar: 'Piano' }
+  const own = doc(applicant('soloist'), 'profiles/soloist')
+  await setAccess('soloist', 'member')
+  await assertSucceeds(setDoc(own, profile))
+  await assertSucceeds(getDoc(own))
+  await assertFails(setDoc(own, { ...profile, role: 'administrator' }))
+  await assertFails(setDoc(own, { ...profile, status: 'active' }))
+  await assertFails(setDoc(own, { ...profile, voice: 'invalid' }))
+  await assertFails(setDoc(own, { ...profile, avatar: 'https://example.test/photo' }))
+  await setAccess('otherMember', 'member')
+  const other = doc(applicant('otherMember'), 'profiles/soloist')
+  await assertFails(getDoc(other))
+  await assertFails(setDoc(other, profile))
+  await setAccess('soloist', 'member', 'suspended')
+  await assertFails(getDoc(own))
+  await assertFails(setDoc(own, profile))
+})
