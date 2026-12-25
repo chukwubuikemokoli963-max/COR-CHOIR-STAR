@@ -1,0 +1,2 @@
+# Free-tier policy
+Zero recurring infrastructure cost is a target, not a guarantee. COR-00 must verify current official quotas, authentication limits, peak reads/writes, hosting transfer, private media bandwidth, Apps Script limits and trusted notification sending. Cache, paginate, avoid excessive listeners and monitor quotas. Never activate billing or paid services without approval. Report infeasible requirements.
