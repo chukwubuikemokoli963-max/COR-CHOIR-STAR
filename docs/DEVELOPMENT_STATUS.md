@@ -24,4 +24,12 @@ Approved by command and implemented at b77249836499c8f32ab6bf5ae066177cba84ea9d 
 
 Local npm run check passed with ESLint, TypeScript, Vite/Workbox and 23 tests. Five unit tests, six signed-out browser checks, four Auth/Firestore integration tests and eight emulator browser checks passed. The mobile emulator warning was moved out of the way of navigation. Tests cover tab reload, logout, status transitions, validation, reset code generation, Google popup and denied access.
 
-No cloud project, live Google OAuth, email delivery, deployment or billing. Production credentials remain disabled. COR-00 service limitations remain open. Registration is a placeholder. Awaiting approval before COR-04. COR-04 through COR-23 pending.
+No cloud project, live Google OAuth, email delivery, deployment or billing. Production credentials remain disabled. COR-00 service limitations remain open.
+
+## COR-04
+
+Approved by command and implemented at 1c9f88abffbaaf403c2aebf4a445980122ecfc78 on feat/cor-04-registration, based on COR-03 at 28545f3. Applicants can create or resume an account, provide their full name and voice part, consent to membership processing and submit one application per UID. Administrators review pending applications under More. Approval grants member access. Rejection records a declined application and deactivates access.
+
+Local npm run check passed with lint, TypeScript, the production build and 33 tests. Six unit tests, six public browser tests, seven emulator integration tests and fourteen authenticated browser tests passed. Coverage included consent, duplicate protection, self-promotion denial, immutable decisions and live approval and rejection in separate browser sessions.
+
+Only synthetic emulator accounts were used. Authentication and writes remain disabled in production builds. No provisioning, billing or deployment. Different email identities still require a roster check. Live administrator provisioning and privacy retention procedures remain open before release, alongside COR-00 limitations. Awaiting approval before COR-05. COR-05 through COR-23 pending.
