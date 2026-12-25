@@ -1,12 +1,60 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Trusted writers maintain a separate status-only document for each uid.
-    match /accountStatus/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
-    match /{document=**} {
-      allow read, write: if false;
+    function statusPath(uid) {
+      return /databases/$(database)/documents/accountStatus/$(uid);
+    }
+    function registrationPath(uid) {
+      return /databases/$(database)/documents/registrations/$(uid);
+    }
+    function administrator() {
+      let caller = get(statusPath(request.auth.uid)).data;
+      return caller.status == 'active' && caller.role == 'administrator';
+    }
+    function canReview(uid) {
+      return request.auth != null && !owner(uid) && administrator();
+    }
+    function validApplication() {
+      let form = request.resource.data;
+      return form.keys().hasOnly(['name', 'email', 'voice', 'consent', 'consentVersion', 'submittedAt', 'decision'])
+        && form.name is string && form.name.size() >= 2 && form.name.size() <= 80
+        && form.name.matches('.*[^ ].*')
+        && form.email is string && form.email == request.auth.token.email
+        && form.voice in ['Soprano', 'Alto', 'Tenor', 'Bass']
+        && form.consent == true && form.consentVersion == 'membership-v1'
+        && form.submittedAt == request.time && form.decision == 'pending';
+    }
+    function matchesDecision(status, decision) {
+      return (decision == 'approved' && status == {'status': 'active', 'role': 'member'})
+        || (decision == 'rejected' && status == {'status': 'deactivated', 'rejected': true});
+    }
+
+    // Each operation must write the two documents together. Neither document
+    // can be used to resurrect an existing or previously reviewed account.
+    match /accountStatus/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && request.resource.data == {'status': 'pending'}
+        && !exists(registrationPath(uid))
+        && getAfter(registrationPath(uid)).data.decision == 'pending';
+      allow update: if canReview(uid) && resource.data.status == 'pending'
+        && get(registrationPath(uid)).data.decision == 'pending'
+        && matchesDecision(request.resource.data, getAfter(registrationPath(uid)).data.decision);
+    }
+
+    match /registrations/{uid} {
+      allow create: if owner(uid) && validApplication() && !exists(statusPath(uid))
+        && getAfter(statusPath(uid)).data.status == 'pending';
+      allow list: if request.auth != null && administrator() && request.query.limit <= 20
+        && resource.data.decision == 'pending';
+      allow update: if canReview(uid) && resource.data.decision == 'pending'
+        && get(statusPath(uid)).data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision', 'reviewedBy', 'reviewedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && matchesDecision(getAfter(statusPath(uid)).data, request.resource.data.decision);
     }
   }
 }

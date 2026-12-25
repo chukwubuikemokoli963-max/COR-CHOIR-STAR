@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { getAuth, signInAnonymously } from 'firebase/auth'
 import { createEmulatorServices } from '../src/services/emulatorAuth'
 import type { Identity } from '../src/services/contracts'
@@ -40,4 +40,85 @@ it('allows one status read and denies listing, other accounts and self-activatio
   await assertFails(getDocs(collection(own, 'accountStatus')))
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'accountStatus/one')))
   await assertFails(setDoc(doc(own, 'accountStatus/one'), { status: 'active' }))
+})
+
+function applicant(uid: string) {
+  return env.authenticatedContext(uid, { email: uid + '@example.test' }).firestore()
+}
+
+function apply(uid: string, extra = {}, status = { status: 'pending' }) {
+  const db = applicant(uid)
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'registrations', uid), {
+    name: 'Test Singer', email: uid + '@example.test', voice: 'Alto',
+    consent: true, consentVersion: 'membership-v1', submittedAt: serverTimestamp(),
+    decision: 'pending', ...extra,
+  })
+  batch.set(doc(db, 'accountStatus', uid), status)
+  return batch.commit()
+}
+
+async function setAccess(uid: string, role: string, status = 'active') {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'accountStatus', uid), { status, role })
+  })
+}
+
+function review(actor: string, uid: string, decision: 'approved' | 'rejected', extra = {}) {
+  const db = applicant(actor)
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'registrations', uid), {
+    decision, reviewedAt: serverTimestamp(), reviewedBy: actor, ...extra,
+  })
+  batch.set(doc(db, 'accountStatus', uid), decision === 'approved'
+    ? { status: 'active', role: 'member' }
+    : { status: 'deactivated', rejected: true })
+  return batch.commit()
+}
+
+it('accepts one consented application only, with a matching email and pending status', async () => {
+  await assertFails(setDoc(doc(applicant('solo'), 'accountStatus/solo'), { status: 'pending' }))
+  await assertFails(apply('bad', { consent: false }))
+  await assertFails(apply('bad', { email: 'other@example.test' }))
+  await assertFails(apply('bad', { voice: 'invalid' }))
+  await assertFails(apply('bad', { role: 'administrator' }))
+  await assertFails(apply('bad', {}, { status: 'active' }))
+  await assertSucceeds(apply('first'))
+  await assertFails(apply('first', { name: 'Replacement' }))
+  await assertFails(getDoc(doc(applicant('first'), 'registrations/first')))
+  await assertFails(review('first', 'first', 'approved'))
+})
+
+it('restricts bounded pending queries and decisions to active administrators', async () => {
+  await assertSucceeds(apply('waiting'))
+  await setAccess('manager', 'administrator')
+  await setAccess('ordinary', 'member')
+  await setAccess('paused', 'administrator', 'suspended')
+  function pending(uid: string, size = 20) {
+    return getDocs(query(collection(applicant(uid), 'registrations'), where('decision', '==', 'pending'), limit(size)))
+  }
+  await assertFails(pending('manager', 21))
+  await assertFails(getDocs(collection(applicant('manager'), 'registrations')))
+  await assertSucceeds(pending('manager'))
+  for (const actor of ['ordinary', 'paused', 'waiting']) {
+    await assertFails(pending(actor))
+    await assertFails(review(actor, 'waiting', 'approved'))
+  }
+  await assertFails(review('manager', 'waiting', 'approved', { voice: 'Tenor' }))
+  await assertFails(review('manager', 'waiting', 'approved', { reviewedBy: 'someoneElse' }))
+  await assertFails(setDoc(doc(applicant('manager'), 'accountStatus/waiting'), { status: 'active', role: 'member' }))
+  await assertSucceeds(review('manager', 'waiting', 'approved'))
+  await assertFails(review('manager', 'waiting', 'rejected'))
+  expect((await getDoc(doc(applicant('waiting'), 'accountStatus/waiting'))).data())
+    .toEqual({ status: 'active', role: 'member' })
+})
+
+it('records a rejection without allowing resubmission or a second decision', async () => {
+  await setAccess('reviewer', 'administrator')
+  await assertSucceeds(apply('declined'))
+  await assertSucceeds(review('reviewer', 'declined', 'rejected'))
+  await assertFails(apply('declined'))
+  await assertFails(review('reviewer', 'declined', 'approved'))
+  expect((await getDoc(doc(applicant('declined'), 'accountStatus/declined'))).data())
+    .toEqual({ status: 'deactivated', rejected: true })
 })

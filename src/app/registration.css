@@ -1,0 +1,55 @@
+.registration, .review { overflow-wrap: anywhere; }
+.registration .progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 20px;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.progress span, .progress b { display: flex; align-items: center; gap: 7px; }
+.progress span:first-child { flex: 1; }
+.progress span:first-child::after { content: ''; flex: 1; height: 1px; background: var(--champagne); }
+.progress b { justify-content: center; width: 26px; height: 26px; background: #f9efe2; border-radius: 50%; }
+.progress [aria-current] { color: var(--burgundy); }
+.progress [aria-current] b { color: white; background: var(--burgundy); }
+.registration small { display: block; color: var(--muted); margin-top: 5px; }
+.registration .primary-action { margin-top: 22px; }
+.registration fieldset { padding: 0; margin: 20px 0; border: none; }
+.registration legend { font-size: .9rem; font-weight: 600; padding: 0 0 8px; }
+.voice-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.registration .voice-options label, .registration .privacy {
+  display: flex; gap: 9px; align-items: center; font-weight: 500; cursor: pointer; margin: 0;
+}
+.registration .voice-options label {
+  border: 1px solid #b6a5a8; border-radius: 10px; padding: 12px; background: var(--white); min-height: 46px;
+}
+.registration .voice-options label:has(:checked) {
+  background: #fff3f5; color: var(--burgundy); border-color: var(--burgundy);
+}
+.registration .privacy { align-items: flex-start; line-height: 1.5; color: var(--muted); }
+.registration :is([type=checkbox], [type=radio]) {
+  accent-color: var(--burgundy); flex: none; width: 18px; height: 18px; margin: 1px 0;
+}
+.registration .sign-out { display: block; margin: 8px auto 0; }
+.review h1 { color: var(--burgundy); }
+.review h2 { font-size: 1.9rem; margin: 24px 0 8px; }
+.review p { color: var(--muted); margin: 6px 0; }
+.review ul { list-style: none; padding: 0; margin: 24px 0; }
+.review li {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+  gap: 16px; padding: 20px; background: var(--white); margin-bottom: 14px;
+  border: 1px solid var(--border); border-radius: 16px;
+}
+.review h3 { margin: 0; font-size: 1.1rem; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.review-actions button {
+  font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
+  color: var(--burgundy); border: 1px solid var(--burgundy); border-radius: 10px;
+  background: var(--white); padding: 10px 16px; min-height: 44px;
+}
+.review-actions button:last-child { background: var(--burgundy); color: var(--white); }
+.review-actions button:focus-visible, .registration input:is([type=radio], [type=checkbox]):focus-visible {
+  outline: 3px solid var(--burgundy); outline-offset: 3px;
+}

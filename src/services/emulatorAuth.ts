@@ -1,10 +1,11 @@
 import { initializeApp } from 'firebase/app'
 import {
-  browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator,
+  browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, createUserWithEmailAndPassword,
   GoogleAuthProvider, initializeAuth, inMemoryPersistence, onAuthStateChanged,
   sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut,
 } from 'firebase/auth'
 import { connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
+import { registrationService } from './registration'
 import type { Services } from './contracts'
 
 let services: Services | undefined
@@ -21,7 +22,11 @@ export function createEmulatorServices(): Services {
   const db = getFirestore(app)
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   services = {
+    registration: registrationService(auth, db),
     auth: {
+      async createAccount(email, password) {
+        await createUserWithEmailAndPassword(auth, email, password)
+      },
       observe(listener) {
         return onAuthStateChanged(auth, user => {
           listener(user && { uid: user.uid, emailVerified: user.emailVerified })
@@ -49,7 +54,9 @@ export function createEmulatorServices(): Services {
       observeAccess(uid, listener) {
         const ref = doc(db, 'accountStatus', uid)
         return onSnapshot(ref, { includeMetadataChanges: true }, snapshot => {
-          if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) {
+          // Wait for the server before transitioning from the application form.
+          if (snapshot.metadata.hasPendingWrites) return
+          if (snapshot.metadata.fromCache) {
             listener('unavailable')
             return
           }
@@ -60,10 +67,14 @@ export function createEmulatorServices(): Services {
           const status: unknown = snapshot.get('status')
           switch (status) {
             case 'active':
+              listener(status, snapshot.get('role') === 'administrator')
+              break
             case 'pending':
             case 'suspended':
-            case 'deactivated':
               listener(status)
+              break
+            case 'deactivated':
+              listener(snapshot.get('rejected') === true ? 'rejected' : status)
               break
             default:
               listener('unavailable')

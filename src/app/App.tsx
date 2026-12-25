@@ -6,7 +6,8 @@ import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
-import { RegistrationPage, Welcome } from './Welcome'
+import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
+import { Welcome } from './Welcome'
 import { entryRoutes, homePath, navigation, routes, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
@@ -76,7 +77,7 @@ export function App() {
 
   const redirect = redirectFor(session, path)
   if (redirect) return <Navigate replace to={redirect} />
-  const { auth } = services
+  const { auth, registration } = services
 
   return <ServiceContext.Provider value={services}>
     {import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === "true" &&
@@ -103,10 +104,17 @@ export function App() {
           <Route path={entryRoutes.welcome.path} element={<Welcome />} />
           <Route path={entryRoutes.signIn.path} element={<Credentials auth={auth} />} />
           <Route path={entryRoutes.reset.path} element={<Credentials auth={auth} reset />} />
-          {session !== 'guest' && session !== 'active' &&
+          {session !== 'guest' && session !== 'active' && session !== 'active-admin' &&
             <Route path={entryRoutes.status.path} element={<AccountStatus status={session} auth={auth} />} />}
-          <Route path={entryRoutes.register.path} element={<RegistrationPage />} />
+          <Route path={entryRoutes.register.path} element={
+            session === 'unregistered' && registration
+              ? <ChoirProfile auth={auth} service={registration} />
+              : <CreateAccount auth={auth} />
+          } />
           {navigation.map(item => {
+            if (item.flag === 'more' && session === 'active-admin' && registration) {
+              return <Route key={item.path} path={item.path} element={<ReviewQueue service={registration} />} />
+            }
             const Page = item.page ?? (item.path === homePath ? Home : undefined)
             return <Route key={item.path} path={item.path}
               element={Page ? <Page /> : <Placeholder item={item} />} />
