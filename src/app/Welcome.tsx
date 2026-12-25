@@ -21,13 +21,10 @@ export function Welcome() {
   </section>
 }
 
-type Destination = typeof entryRoutes.signIn | typeof entryRoutes.register
-
-export function EntryPage({ route }: { route: Destination }) {
-  const isSignIn = route.path === entryRoutes.signIn.path
+export function RegistrationPage() {
   return <section className="welcome">
-    <h1>{route.label}</h1>
-    <p className="choir-name">{isSignIn ? 'Sign-in' : 'Registration'} is coming soon.</p>
+    <h1>Register</h1>
+    <p className="choir-name">Registration is coming soon.</p>
     <Link className="primary-action" to={entryRoutes.welcome.path}>
       <ArrowLeft size={20} aria-hidden /> Back to welcome
     </Link>

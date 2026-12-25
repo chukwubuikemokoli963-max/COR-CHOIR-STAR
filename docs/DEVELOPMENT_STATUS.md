@@ -16,4 +16,12 @@ Approved by command and implemented at ad63a7befbbe21f22c80b0afb6c34cef3690168a 
 
 Local npm run check passed with ESLint, TypeScript, Vite/Workbox, three unit tests, eight Chromium tests and three emulator tests. Checks included offline navigation, keyboard access, original logo delivery and existing shell routes. No live services, billing or deployment. No COR-02 blockers.
 
-The registration and sign-in links currently lead to placeholders. COR-00 service limitations remain. Awaiting approval before COR-03. COR-03 through COR-23 pending.
+The registration and sign-in links currently lead to placeholders. COR-00 service limitations remain.
+
+## COR-03
+
+Approved by command and implemented at b77249836499c8f32ab6bf5ae066177cba84ea9d on feat/cor-03-auth, based on COR-02 at 630b256. Local Firebase Auth handles email/password, simulated Google popup and password reset requests. Only a confirmed active account can open member pages. Status changes take effect in the open tab. Public offline navigation remains available. No private content is cached.
+
+Local npm run check passed with ESLint, TypeScript, Vite/Workbox and 23 tests. Five unit tests, six signed-out browser checks, four Auth/Firestore integration tests and eight emulator browser checks passed. The mobile emulator warning was moved out of the way of navigation. Tests cover tab reload, logout, status transitions, validation, reset code generation, Google popup and denied access.
+
+No cloud project, live Google OAuth, email delivery, deployment or billing. Production credentials remain disabled. COR-00 service limitations remain open. Registration is a placeholder. Awaiting approval before COR-04. COR-04 through COR-23 pending.

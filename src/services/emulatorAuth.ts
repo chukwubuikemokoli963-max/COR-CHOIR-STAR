@@ -1,23 +1,76 @@
 import { initializeApp } from 'firebase/app'
 import {
-  connectAuthEmulator, initializeAuth, inMemoryPersistence, onAuthStateChanged, signOut,
+  browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator,
+  GoogleAuthProvider, initializeAuth, inMemoryPersistence, onAuthStateChanged,
+  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut,
 } from 'firebase/auth'
-import type { AuthService } from './contracts'
+import { connectFirestoreEmulator, doc, getFirestore, onSnapshot } from 'firebase/firestore'
+import type { Services } from './contracts'
 
-let adapter: AuthService | undefined
+let services: Services | undefined
 
-export function createEmulatorAuth(): AuthService {
-  if (adapter) return adapter
-  const app = initializeApp({ projectId: 'demo-cor-choir', apiKey: 'demo-only' })
-  const auth = initializeAuth(app, { persistence: inMemoryPersistence })
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099')
-  adapter = {
-    observe(listener) {
-      return onAuthStateChanged(auth, user => {
-        listener(user && { uid: user.uid, emailVerified: user.emailVerified })
-      }, () => listener(null))
+export function createEmulatorServices(): Services {
+  if (services) return services
+  const app = initializeApp({
+    projectId: 'demo-cor-choir', apiKey: 'demo-only', authDomain: 'demo-cor-choir.firebaseapp.com',
+  })
+  const auth = initializeAuth(app, {
+    persistence: typeof window === 'undefined' ? inMemoryPersistence : [browserSessionPersistence, inMemoryPersistence],
+  })
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  services = {
+    auth: {
+      observe(listener) {
+        return onAuthStateChanged(auth, user => {
+          listener(user && { uid: user.uid, emailVerified: user.emailVerified })
+        }, () => listener(null))
+      },
+      async signIn(email, password) {
+        await signInWithEmailAndPassword(auth, email, password)
+      },
+      async signInWithGoogle() {
+        const google = new GoogleAuthProvider()
+        google.setCustomParameters({ prompt: 'select_account' })
+        await signInWithPopup(auth, google, browserPopupRedirectResolver)
+      },
+      async resetPassword(email) {
+        try {
+          await sendPasswordResetEmail(auth, email)
+        } catch (error) {
+          // Give the same confirmation whether or not the address is registered.
+          if ((error as { code?: string }).code !== 'auth/user-not-found') throw error
+        }
+      },
+      signOut: () => signOut(auth),
     },
-    signOut: () => signOut(auth),
+    data: {
+      observeAccess(uid, listener) {
+        const ref = doc(db, 'accountStatus', uid)
+        return onSnapshot(ref, { includeMetadataChanges: true }, snapshot => {
+          if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) {
+            listener('unavailable')
+            return
+          }
+          if (!snapshot.exists()) {
+            listener('unregistered')
+            return
+          }
+          const status: unknown = snapshot.get('status')
+          switch (status) {
+            case 'active':
+            case 'pending':
+            case 'suspended':
+            case 'deactivated':
+              listener(status)
+              break
+            default:
+              listener('unavailable')
+          }
+        }, () => listener('unavailable'))
+      },
+    },
   }
-  return adapter
+  return services
 }

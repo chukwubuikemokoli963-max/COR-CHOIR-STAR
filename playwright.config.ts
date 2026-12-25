@@ -1,10 +1,15 @@
 import { defineConfig } from '@playwright/test'
 
+const localAuth = process.env.COR_AUTH_TESTS === 'true'
+const baseURL = localAuth ? 'http://127.0.0.1:5173' : 'http://127.0.0.1:4173'
+
 export default defineConfig({
   testDir: 'tests',
-  testMatch: '**/*.spec.ts',
+  expect: { timeout: 10000 },
+  testMatch: localAuth ? '**/*.auth.spec.ts' : '**/*.spec.ts',
+  testIgnore: localAuth ? [] : ['**/*.auth.spec.ts'],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },
   projects: [
@@ -12,7 +17,8 @@ export default defineConfig({
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    env: { VITE_USE_EMULATORS: String(localAuth) },
+    command: localAuth ? 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort' : 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+    url: baseURL,
   },
 })
