@@ -29,3 +29,7 @@ Run `npm run test:rules` with the manual emulators stopped for the full syntheti
 An active administrator sees **More → Membership requests**. The queue shows up to 20 pending applications and refills after each decision. Check the applicant against the roster, then choose **Approve** or **Reject** and confirm. The automated tests seed a synthetic administrator in the emulator only. There is no public administrator signup or automatic first-user promotion.
 
 Read [AGENTS.md](AGENTS.md), the [command registry](docs/PROMPT_REGISTRY.md), [specification](docs/SPECIFICATION.md), [free-tier policy](docs/FREE_TIER_POLICY.md) and [development status](docs/DEVELOPMENT_STATUS.md) before starting another stage.
+
+## Members
+
+In emulator mode, opt into the directory when submitting a choir profile. Once approved, open **More → Members**. Search by the beginning of a full name and combine it with any SATB voice filter. Pages show up to ten members. Select the envelope to show or hide your own email. Active administrators can also request another listed member’s email. Earlier registrations and applicants who leave the optional checkbox unchecked stay unlisted.

@@ -6,3 +6,7 @@ The COR-01 shell uses React, TypeScript and Vite. See the [specification](SPECIF
 - Expose capabilities through `src/services/contracts.ts` and inject services through ServiceContext. Keep SDK imports in services. An identity never grants membership. Private storage and notification implementations are deferred. Version future data migrations and test backward compatibility and recovery.
 - The dev-only Firebase adapter uses tab-scoped Auth persistence with an in-memory fallback. A single listener watches the current UID’s status document. The session observer drops late events after a user change. The production shell has no live backend and disables credential submission.
 - Keep shared styles and components in `src/ui`. Workbox precaches public build output only. Never put private files in public assets. Use the root boundary for startup failures and the route boundary for page render failures.
+
+## Members directory
+
+The More menu links to `/more/members`. The directory service uses server-only reads and a 300 ms delay for name typing. Queries match the start of the stored full name, ignoring case and surrounding whitespace. A voice equality filter combines with the name range. The ordered key and document ID form a stable cursor even when several members share a name. The page keeps prior cursors in memory and fetches only the requested page. A filter change resets pagination. The voice and key composite index is declared in firestore.indexes.json. Emulator tests cannot confirm a live index is ready.

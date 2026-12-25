@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 test('signed-out and offline visitors cannot open the member shell', async ({ page, context }) => {
+  await page.goto('/more/members')
+  await expect(page).toHaveURL('/sign-in')
   await page.goto('/music')
   await expect(page).toHaveURL('/sign-in')
   await expect(page.getByRole('navigation')).toHaveCount(0)

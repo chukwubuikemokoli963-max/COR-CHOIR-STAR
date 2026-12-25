@@ -19,7 +19,8 @@ service cloud.firestore {
     }
     function validApplication() {
       let form = request.resource.data;
-      return form.keys().hasOnly(['name', 'email', 'voice', 'consent', 'consentVersion', 'submittedAt', 'decision'])
+      return form.keys().hasOnly(['name', 'email', 'voice', 'consent', 'consentVersion', 'submittedAt', 'decision', 'listed'])
+        && form.get('listed', false) is bool
         && form.name is string && form.name.size() >= 2 && form.name.size() <= 80
         && form.name.matches('.*[^ ].*')
         && form.email is string && form.email == request.auth.token.email
@@ -30,6 +31,36 @@ service cloud.firestore {
     function matchesDecision(status, decision) {
       return (decision == 'approved' && status == {'status': 'active', 'role': 'member'})
         || (decision == 'rejected' && status == {'status': 'deactivated', 'rejected': true});
+    }
+
+    function active(uid) {
+      return get(statusPath(uid)).data.status == 'active';
+    }
+    function publishing(uid) {
+      return canReview(uid) && get(registrationPath(uid)).data.decision == 'pending'
+        && get(registrationPath(uid)).data.get('listed', false) == true
+        && getAfter(registrationPath(uid)).data.decision == 'approved';
+    }
+    function projectionComplete(uid) {
+      return request.resource.data.decision != 'approved' || !resource.data.get('listed', false)
+        || (getAfter(/databases/$(database)/documents/directory/$(uid)).data.name == resource.data.name
+          && getAfter(/databases/$(database)/documents/directoryContacts/$(uid)).data.email == resource.data.email);
+    }
+
+    // The directory can be queried without exposing application or contact data.
+    match /directory/{uid} {
+      allow list: if request.auth != null && active(request.auth.uid) && request.query.limit <= 11;
+      allow create: if publishing(uid)
+        && request.resource.data == {
+          'name': get(registrationPath(uid)).data.name,
+          'voice': get(registrationPath(uid)).data.voice,
+          'key': get(registrationPath(uid)).data.name.lower()
+        };
+    }
+    match /directoryContacts/{uid} {
+      allow get: if request.auth != null && (owner(uid) || administrator()) && active(uid);
+      allow create: if publishing(uid)
+        && request.resource.data == {'email': get(registrationPath(uid)).data.email};
     }
 
     // Each operation must write the two documents together. Neither document
@@ -54,6 +85,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision', 'reviewedBy', 'reviewedAt'])
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt == request.time
+        && projectionComplete(uid)
         && matchesDecision(getAfter(statusPath(uid)).data, request.resource.data.decision);
     }
   }

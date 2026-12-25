@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, setDoc } from 'firebase/firestore'
+import { doc, setDoc, writeBatch } from 'firebase/firestore'
 import { randomUUID } from 'node:crypto'
 
 const projectId = 'demo-cor-choir'
@@ -140,13 +140,17 @@ for (const action of ['Approve', 'Reject'] as const) {
     const email = randomUUID() + '@example.test'
     await createAccount(page, email)
     await expect(page.getByRole('heading', { name: 'Choir profile' })).toBeVisible()
-    await page.getByLabel('Full name').fill('Test Singer')
+    const singer = 'Test Singer ' + email.slice(0, 8)
+    await page.getByLabel('Full name').fill(singer)
     await page.getByLabel('Alto').check()
-    const consent = page.getByRole('checkbox')
+    const consent = page.getByRole('checkbox', { name: /I agree/ })
     await expect(consent).not.toBeChecked()
     const submit = page.getByRole('button', { name: 'Submit for approval' })
     await submit.click()
     await expect(consent).toBeFocused()
+    const listing = page.getByRole('checkbox', { name: /List my name/ })
+    await expect(listing).not.toBeChecked()
+    await listing.check()
     await consent.check()
     await submit.click()
     await expect(page.getByRole('heading')).toHaveText('Awaiting approval')
@@ -171,6 +175,14 @@ for (const action of ['Approve', 'Reject'] as const) {
         await page.getByRole('link', { name: 'More' }).click()
         await expect(page.getByRole('heading')).toHaveText('More')
         await expect(page.getByText('Membership requests')).toHaveCount(0)
+        for (const tab of [page, reviewer]) {
+          await tab.getByRole('link', { name: 'Members', exact: true }).click()
+          await tab.getByRole('searchbox').fill(singer)
+          await tab.getByRole('button', { name: 'Show email for ' + singer }).click()
+          await expect(tab.getByText(email, { exact: true })).toBeVisible()
+          await tab.getByRole('button', { name: 'Hide email for ' + singer }).click()
+          await expect(tab.getByText(email, { exact: true })).toHaveCount(0)
+        }
       } else {
         await expect(page.getByRole('heading')).toHaveText('Registration declined')
         await page.goto('/home')
@@ -190,4 +202,60 @@ test('an existing email cannot register twice and an unfinished profile can resu
   await page.getByRole('link', { name: 'Complete registration' }).click()
   await expect(page.getByRole('heading')).toHaveText('Choir profile')
   await expect(page.getByText(member.email)).toBeVisible()
+})
+
+test('directory combines search with SATB filters and stable pages without leaking email', async ({ page, request }) => {
+  test.setTimeout(60000)
+  const reader = await fixture(request)
+  await reader.status('active')
+  const prefix = 'Alex ' + randomUUID().slice(0, 6)
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const batch = writeBatch(db)
+    for (let i = 0; i < 14; i++) {
+      const id = 'directory-' + prefix + '-' + i
+      // Two identically named singers straddle the page boundary.
+      const name = prefix + ' ' + String(i === 10 ? 9 : i).padStart(2, '0')
+      const voice = i < 11 ? 'Alto' : ['Bass', 'Tenor', 'Soprano'][i - 11]
+      batch.set(doc(db, 'directory', id), { name, voice, key: name.toLowerCase() })
+      batch.set(doc(db, 'directoryContacts', id), { email: 'hidden@example.test' })
+      batch.set(doc(db, 'accountStatus', id), { status: 'active', role: 'member' })
+    }
+    await batch.commit()
+  })
+  await login(page, reader)
+  await page.getByRole('link', { name: 'More' }).click()
+  await page.getByRole('link', { name: 'Members' }).click()
+  const search = page.getByRole('searchbox')
+  const rows = page.getByRole('listitem')
+  await search.fill(' ' + prefix.toUpperCase())
+  await expect(rows.first()).toContainText(prefix + ' 00')
+  await expect(rows).toHaveCount(10)
+  await expect(rows.last()).toContainText(prefix + ' 09')
+  await expect(page.getByRole('button', { name: /Show email/ })).toHaveCount(0)
+  await expect(page.getByText('hidden@example.test')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(rows).toHaveCount(4)
+  await expect(rows.first()).toContainText(prefix + ' 09')
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(rows).toHaveCount(10)
+  await page.getByRole('button', { name: 'Alto' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Alto')
+  for (const voice of ['Bass', 'Tenor', 'Soprano']) {
+    await page.getByRole('button', { name: voice }).click()
+    await expect(rows.first()).toContainText(voice)
+    await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled()
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await search.fill('NoSuchSinger')
+  await expect(page.getByText('No matching members.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(search).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
+  await reader.status('suspended')
+  await expect(page).toHaveURL('/account-status')
+  await expect(rows).toHaveCount(0)
 })

@@ -96,7 +96,7 @@ export function ChoirProfile({ service, auth }: { service: RegistrationService; 
     setBusy(true)
     setError('')
     try {
-      await service.apply({ name, voice, consent })
+      await service.apply({ name, voice, consent, listed: fields.has('listed') })
     } catch {
       setError('Could not submit your request. Check your connection and registration status before trying again.')
     } finally {
@@ -127,6 +127,10 @@ export function ChoirProfile({ service, auth }: { service: RegistrationService; 
         <input type="checkbox" name="consent" required disabled={busy} />
         <span>I agree that COR CHOIR may store my name, email and voice part for membership review and choir administration.</span>
       </label>
+      <label className="privacy">
+        <input type="checkbox" name="listed" disabled={busy} />
+        <span>List my name and voice part in the members directory after approval. Only administrators and I can view my email. (Optional)</span>
+      </label>
       {error && <p role="alert">{error}</p>}
       <button className="primary-action" disabled={busy} type="submit">
         {busy ? 'Submitting…' : 'Submit for approval'} <ArrowRight size={18} aria-hidden />
@@ -145,7 +149,7 @@ function ReviewItem({ item, service }: { item: RequestSummary; service: Registra
     setBusy(true)
     setError(false)
     try {
-      await service.review(item.uid, decision)
+      await service.review(item, decision)
     } catch {
       setError(true)
     } finally {
@@ -177,7 +181,6 @@ export function ReviewQueue({ service }: { service: RegistrationService }) {
   const [requests, setRequests] = useState<RequestSummary[] | null>()
   useEffect(() => service.observePending(setRequests), [service])
   return <section className="review">
-    <h1>More</h1>
     <h2>Membership requests</h2>
     {requests === undefined ? <p role="status">Loading requests…</p>
       : requests === null ? <p role="alert">Could not verify pending requests. Check your access and connection.</p>

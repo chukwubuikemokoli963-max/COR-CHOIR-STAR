@@ -64,7 +64,7 @@ async function setAccess(uid: string, role: string, status = 'active') {
   })
 }
 
-function review(actor: string, uid: string, decision: 'approved' | 'rejected', extra = {}) {
+function review(actor: string, uid: string, decision: 'approved' | 'rejected', extra = {}, listing?: object) {
   const db = applicant(actor)
   const batch = writeBatch(db)
   batch.update(doc(db, 'registrations', uid), {
@@ -73,6 +73,10 @@ function review(actor: string, uid: string, decision: 'approved' | 'rejected', e
   batch.set(doc(db, 'accountStatus', uid), decision === 'approved'
     ? { status: 'active', role: 'member' }
     : { status: 'deactivated', rejected: true })
+  if (listing) {
+    batch.set(doc(db, 'directory', uid), listing)
+    batch.set(doc(db, 'directoryContacts', uid), { email: uid + '@example.test' })
+  }
   return batch.commit()
 }
 
@@ -121,4 +125,43 @@ it('records a rejection without allowing resubmission or a second decision', asy
   await assertFails(review('reviewer', 'declined', 'approved'))
   expect((await getDoc(doc(applicant('declined'), 'accountStatus/declined'))).data())
     .toEqual({ status: 'deactivated', rejected: true })
+})
+
+it('publishes only opted-in, approved names and keeps email separate', async () => {
+  await setAccess('director', 'administrator')
+  await setAccess('reader', 'member')
+  const row = { name: 'Test Singer', voice: 'Alto', key: 'test singer' }
+  await apply('hidden', { listed: false })
+  await assertFails(review('director', 'hidden', 'approved', {}, row))
+  await assertSucceeds(review('director', 'hidden', 'approved'))
+  await apply('listed', { listed: true })
+  await assertFails(review('director', 'listed', 'approved'))
+  await assertFails(review('director', 'listed', 'approved', {}, { ...row, email: 'test@example.test' }))
+  await assertFails(review('director', 'listed', 'rejected', {}, row))
+  await assertSucceeds(review('director', 'listed', 'approved', {}, row))
+  const reader = applicant('reader')
+  const results = await assertSucceeds(getDocs(query(collection(reader, 'directory'), limit(11))))
+  expect(results.docs.map(item => item.data())).toEqual([row])
+  await assertFails(setDoc(doc(reader, 'directory/reader'), row))
+  await assertFails(getDocs(query(collection(reader, 'directory'), limit(12))))
+  await assertFails(getDoc(doc(reader, 'directoryContacts/listed')))
+  await assertFails(getDocs(collection(applicant('director'), 'directoryContacts')))
+  for (const uid of ['listed', 'director']) {
+    const contact = await assertSucceeds(getDoc(doc(applicant(uid), 'directoryContacts/listed')))
+    expect(contact.get('email')).toBe('listed@example.test')
+  }
+  await setAccess('listed', 'member', 'suspended')
+  await assertFails(getDoc(doc(applicant('director'), 'directoryContacts/listed')))
+  await assertFails(getDoc(doc(applicant('listed'), 'directoryContacts/listed')))
+})
+
+it('blocks guests and inactive users from listing members or reading contact details', async () => {
+  const guest = env.unauthenticatedContext().firestore()
+  await assertFails(getDocs(query(collection(guest, 'directory'), limit(1))))
+  for (const status of ['pending', 'suspended', 'deactivated']) {
+    await setAccess('inactive', 'administrator', status)
+    const db = applicant('inactive')
+    await assertFails(getDocs(query(collection(db, 'directory'), limit(1))))
+    await assertFails(getDoc(doc(db, 'directoryContacts/listed')))
+  }
 })

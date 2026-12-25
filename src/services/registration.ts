@@ -7,13 +7,13 @@ import type { RegistrationService } from './contracts'
 export function registrationService(auth: Auth, db: Firestore): RegistrationService {
   return {
     email: () => auth.currentUser?.email ?? null,
-    async apply({ name, voice, consent }) {
+    async apply({ name, voice, consent, listed }) {
       const user = auth.currentUser
       if (!user?.email || !consent) throw new Error('Email and consent required')
       const batch = writeBatch(db)
       batch.set(doc(db, 'registrations', user.uid), {
         name: name.trim(), voice, email: user.email, decision: 'pending',
-        consent, consentVersion: 'membership-v1', submittedAt: serverTimestamp(),
+        consent, listed, consentVersion: 'membership-v1', submittedAt: serverTimestamp(),
       })
       batch.set(doc(db, 'accountStatus', user.uid), { status: 'pending' })
       await batch.commit()
@@ -24,11 +24,12 @@ export function registrationService(auth: Auth, db: Firestore): RegistrationServ
         if (snapshot.metadata.fromCache) return listener(null)
         if (snapshot.metadata.hasPendingWrites) return
         listener(snapshot.docs.map(item => ({
-          uid: item.id, name: item.get('name'), email: item.get('email'), voice: item.get('voice'),
+          listed: item.get('listed') === true, uid: item.id, name: item.get('name'), email: item.get('email'), voice: item.get('voice'),
         })))
       }, () => listener(null))
     },
-    async review(uid, decision) {
+    async review(item, decision) {
+      const { uid, name, voice, email, listed } = item
       const reviewer = auth.currentUser
       if (!reviewer) throw new Error('Sign in required')
       const batch = writeBatch(db)
@@ -38,6 +39,10 @@ export function registrationService(auth: Auth, db: Firestore): RegistrationServ
       batch.set(doc(db, 'accountStatus', uid), decision === 'approved'
         ? { status: 'active', role: 'member' }
         : { status: 'deactivated', rejected: true })
+      if (decision === 'approved' && listed) {
+        batch.set(doc(db, 'directory', uid), { name, voice, key: name.toLowerCase() })
+        batch.set(doc(db, 'directoryContacts', uid), { email })
+      }
       await batch.commit()
     },
   }
