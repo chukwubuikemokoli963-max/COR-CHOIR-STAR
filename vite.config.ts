@@ -25,7 +25,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,jpg,jpeg,webp}'],
         navigateFallback: '/index.html',
-        navigateFallbackAllowlist: routes.map(({ path }) => new RegExp("^" + path + "/?(?:[?].*)?$")),
+        navigateFallbackAllowlist: routes.map(({ path }) => new RegExp("^" + path.replace(':scoreId', '[^/?]+') + "/?(?:[?].*)?$")),
         cleanupOutdatedCaches: true,
       },
     }),

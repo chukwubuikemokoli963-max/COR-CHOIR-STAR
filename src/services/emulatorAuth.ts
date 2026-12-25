@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth'
 import { connectFirestoreEmulator, doc, getDocFromServer, getFirestore, onSnapshot } from 'firebase/firestore'
 import { profileService } from './profile'
+import { songService } from './songs'
 import { libraryService } from './library'
 import { directoryService } from './directory'
 import { registrationService } from './registration'
@@ -28,6 +29,7 @@ export function createEmulatorServices(): Services {
     registration: registrationService(auth, db),
     directory: directoryService(auth, db),
     library: libraryService(auth, db),
+    songs: songService(db),
     profile: profileService(auth, db),
     dashboard: {
       async load() {

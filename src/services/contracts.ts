@@ -55,6 +55,7 @@ export interface Services {
   profile?: ProfileService
   dashboard?: DashboardService
   library?: LibraryService
+  songs?: SongService
   storage?: StorageService
   notifications?: NotificationService
 }
@@ -98,4 +99,18 @@ export type Score = {
 export interface LibraryService {
   page(filter: ScoreFilter, after?: ScoreCursor): Promise<{ scores: Score[]; next?: ScoreCursor }>
   setFavorite(id: string, save: boolean): Promise<void>
+}
+
+export const materials = ['PDF', ...voices, 'Reference'] as const
+export type Material = typeof materials[number]
+export type Song = Pick<Score, 'id' | 'title' | 'composer' | 'category'> & {
+  arranger?: string
+  voicing?: string
+  lyrics?: string
+  available: Material[]
+}
+export type Performance = { id: string; title: string; venue: string; startsAt: number }
+export interface SongService {
+  load(id: string): Promise<Song>
+  history(id: string): Promise<Performance[]>
 }

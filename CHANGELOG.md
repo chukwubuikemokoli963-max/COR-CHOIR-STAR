@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-09 Add song details and event-linked performance history.
 - COR-08 Add the searchable music library and private favorites.
 - COR-07 Add the member dashboard and cached choir totals.
 - COR-06 Add private member profiles and authorized edits.

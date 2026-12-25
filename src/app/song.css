@@ -1,0 +1,29 @@
+.library strong a { display: block; }
+.library strong a:hover { color: var(--burgundy); text-decoration: underline; }
+.song { max-width: 900px; margin: auto; overflow-wrap: anywhere; }
+.song .back, .song-heading span, .song h2, .song li, .material {
+  display: flex; align-items: center; gap: 10px;
+}
+.song .back { width: fit-content; color: var(--burgundy); min-height: 44px; font-weight: 600; margin-bottom: 10px; }
+.song-heading {
+  padding: clamp(22px, 5vw, 42px); border-radius: var(--radius); color: white;
+  background: radial-gradient(ellipse at 100% 0, #ac2543, transparent 72%), var(--maroon);
+}
+.song-heading span { font-size: .85rem; letter-spacing: .07em; color: var(--champagne); }
+.song-heading h1 { margin-top: 14px; font-size: clamp(2rem, 6vw, 3.4rem); }
+.song-heading p { margin: 7px 0 0; }
+.song-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.song section { margin-top: 16px; padding: 22px; border-radius: var(--radius); background: white; border: 1px solid var(--border); }
+.song h2 { font-size: 1.65rem; color: var(--maroon); margin-bottom: 14px; }
+.song h2 svg { width: 20px; color: #926515; }
+.song .lyrics { white-space: pre-line; line-height: 1.75; margin: 0; }
+.material { min-height: 48px; justify-content: space-between; }
+.material span, .song time { color: var(--muted); font-size: .88rem; }
+.material + .material, .song li + li { border-top: 1px solid var(--border); }
+.song ol { margin: 0; padding: 0; }
+.song li { padding: 12px 0; gap: 20px; }
+.song time { flex-shrink: 0; }
+@media (max-width: 720px) {
+  .song-columns { display: block; }
+  .song section { padding: 16px; }
+}
