@@ -37,3 +37,9 @@ In emulator mode, opt into the directory when submitting a choir profile. Once a
 ## My profile
 
 An active member can open **More → My profile** and edit their name, SATB part and avatar. Choose initials or one of three built-in music icons. Profile changes also update an existing directory listing. They never opt an unlisted member in. Email, role and account status are read-only.
+
+## Home dashboard
+
+With the demo Firestore emulator running, use Node 24 and `npm run dashboard:refresh` to update the shared summary. Run it again after membership or content changes. The utility connects only to the local demo project. It reads aggregate counts and the nearest published future rehearsal, the latest released announcement and optional scripture. It writes one snapshot with a refresh timestamp. There is no live or scheduled refresh job.
+
+The preparation tool expects UTC epoch milliseconds in `startsAt` and `publishedAt`. Rehearsals need a title and venue. Announcements need a title and body. To override the default verse, supply `reference` and `verse` in `dashboard/verse`. Missing totals show as dashes until refresh. Display times use Africa/Lagos.

@@ -1,11 +1,12 @@
 import { createContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { ArrowRight, Music, Music4, UserRound, Users } from 'lucide-react'
+import { ArrowRight, Music, UserRound, Users } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
+import { Home } from './Home'
 import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
@@ -13,30 +14,6 @@ import { Welcome } from './Welcome'
 import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
-
-function Home() {
-  return <>
-    <section className="banner">
-      <div className="banner-text">
-        <div className="site"><span /> UNIZIK Permanent Site</div>
-        <h1>Chapel of<br />Redemption Choir</h1>
-      </div>
-    </section>
-    <section aria-labelledby="explore">
-      <h2 id="explore">Explore</h2>
-      <div className="shortcuts">
-        {navigation.filter(item => item.shortcut).map(({ label, icon: Icon, path }) =>
-          <Link className="shortcut" to={path} key={path}>
-            <span className="symbol"><Icon size={28} strokeWidth={1.6} aria-hidden /></span>
-            {label}
-            <ArrowRight className="arrow" size={21} aria-hidden />
-          </Link>
-        )}
-      </div>
-    </section>
-    <div className="ornament" aria-hidden><Music4 size={21} /></div>
-  </>
-}
 
 function Placeholder({ item }: { item?: ChoirModule }) {
   const Icon = item?.icon
@@ -136,7 +113,10 @@ export function App() {
                 {session === 'active-admin' && registration && <ReviewQueue service={registration} />}
               </>} />
             }
-            const Page = item.page ?? (item.path === homePath ? Home : undefined)
+            if (item.path === homePath && services.dashboard) {
+              return <Route key={item.path} path={item.path} element={<Home service={services.dashboard} />} />
+            }
+            const Page = item.page
             return <Route key={item.path} path={item.path}
               element={Page ? <Page /> : <Placeholder item={item} />} />
           })}
