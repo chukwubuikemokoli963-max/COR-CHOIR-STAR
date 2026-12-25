@@ -1,15 +1,16 @@
 import { createContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { ArrowRight, Music, Music4, Users } from 'lucide-react'
+import { ArrowRight, Music, Music4, UserRound, Users } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
+import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, routes, type ChoirModule } from './registry'
+import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -112,6 +113,8 @@ export function App() {
               ? <ChoirProfile auth={auth} service={registration} />
               : <CreateAccount auth={auth} />
           } />
+          {flags.more && services.profile &&
+            <Route path={profileRoute.path} element={<MyProfile service={services.profile} />} />}
           {flags.more && services.directory &&
             <Route path={directoryRoute.path} element={
               <Directory service={services.directory} admin={session === 'active-admin'} />
@@ -120,6 +123,11 @@ export function App() {
             if (item.path === morePath) {
               return <Route key={item.path} path={item.path} element={<>
                 <h1>{item.label}</h1>
+                <Link to={profileRoute.path} className="shortcut more-directory">
+                  <span className="symbol"><UserRound size={24} aria-hidden /></span>
+                  {profileRoute.label}
+                  <ArrowRight className="arrow" size={21} aria-hidden />
+                </Link>
                 <Link to={directoryRoute.path} className="shortcut more-directory">
                   <span className="symbol"><Users size={24} aria-hidden /></span>
                   {directoryRoute.label}

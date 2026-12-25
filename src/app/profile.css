@@ -1,0 +1,30 @@
+.profile-view { max-width: 620px; margin: auto; }
+.profile-view .up { display: inline-flex; align-items: center; gap: 8px; color: var(--burgundy); min-height: 44px; }
+.profile-card {
+  margin-top: 20px; background: white; padding: clamp(16px, 4vw, 36px);
+  border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere;
+}
+.profile-top { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
+.profile-top h2 { font-size: 2rem; margin: 0 0 4px; }
+.profile-top div, .profile-card fieldset { min-width: 0; }
+.profile-avatar {
+  display: inline-grid; place-items: center; background: var(--burgundy); color: var(--champagne);
+  font: 600 2rem var(--heading); width: 76px; height: 76px; border-radius: 50%; flex: none;
+  border: 3px solid white; outline: 1px solid var(--gold);
+}
+.profile-card dl { display: grid; grid-template-columns: auto 1fr; margin: 0; }
+.profile-card :is(dt,dd) { padding: 15px 0; margin: 0; border-top: 1px solid var(--border); }
+.profile-card dt, .profile-card p { color: var(--muted); }
+.profile-card dd { text-align: right; padding-left: 14px; font-weight: 600; }
+.profile-card dd::first-letter { text-transform: uppercase; }
+.profile-card .primary-action { margin: 20px auto 0; border: none; font-size: 1rem; cursor: pointer; }
+.profile-card fieldset { border: 0; margin: 0; padding: 0; }
+.profile-card label, .profile-card legend { display: block; font-weight: 600; }
+.avatar-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 15px; }
+.avatar-options label { padding: 12px 6px; cursor: pointer; border-radius: 10px; font-weight: 500; }
+.avatar-options label:has(:checked) { color: var(--burgundy); background: #fcf0f2; }
+.avatar-options input { accent-color: var(--burgundy); margin-right: 6px; }
+.profile-card :is(select,input:not([type=radio])) {
+  display: block; color: var(--ink); background: white; width: 100%; border: 1px solid #b6a5a8;
+  font: 400 1rem 'DM Sans Variable', sans-serif; border-radius: 10px; margin: 6px 0 16px; padding: 12px;
+}

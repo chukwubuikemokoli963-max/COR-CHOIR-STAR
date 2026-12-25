@@ -33,3 +33,7 @@ Read [AGENTS.md](AGENTS.md), the [command registry](docs/PROMPT_REGISTRY.md), [s
 ## Members
 
 In emulator mode, opt into the directory when submitting a choir profile. Once approved, open **More → Members**. Search by the beginning of a full name and combine it with any SATB voice filter. Pages show up to ten members. Select the envelope to show or hide your own email. Active administrators can also request another listed member’s email. Earlier registrations and applicants who leave the optional checkbox unchecked stay unlisted.
+
+## My profile
+
+An active member can open **More → My profile** and edit their name, SATB part and avatar. Choose initials or one of three built-in music icons. Profile changes also update an existing directory listing. They never opt an unlisted member in. Email, role and account status are read-only.
