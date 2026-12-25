@@ -2,4 +2,10 @@
 
 COR-00 assessment complete against main at 605f781f6f019ce1c4feea6c2a5d3cfb26295e34. See [assessment](COR-00.md). Published limits reviewed and arithmetic checked. No application test suite exists. Live capacity, private media, trusted push and recovery remain unverified. Logo and reference supplied in chat, absent from repository.
 
-Awaiting approval before COR-01. COR-01 through COR-23 pending. No application implementation, provisioning or deployment.
+## COR-01
+
+Requested by the project owner after COR-00. Scaffold implemented at 762b3ad825cbdbc79561d036c85ca0219b2529f7 on feat/cor-01-scaffold, based on COR-00 commit e535e2e while PR #1 remains open.
+
+Local npm run check passed with Node 24, Java 21 and Chromium. ESLint, TypeScript and Vite/Workbox succeeded. Three unit, four browser and three emulator tests passed. Production npm audit reported zero vulnerabilities. Browser checks covered routing and offline shell reloads. Synthetic tests verified sign-out and denial of guest and member reads and writes. No live data, provisioning, billing or deployment.
+
+COR-00 service blockers remain open. All sections beyond the public shell are placeholders. The logo and reference were provided in chat only. Awaiting approval before COR-02. COR-02 through COR-23 pending.
