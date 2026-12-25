@@ -49,3 +49,9 @@ The preparation tool expects UTC epoch milliseconds in `startsAt` and `published
 In the local emulator, sign in as an active member and select **Music**. Search by the beginning of a title, optionally choose a category, or use the heart on a score to add it to your private Favorites. Both lists use ten entries per page. Favorites persist across sessions. The download indicator checks only this account on this device. This stage offers no download action.
 
 For a synthetic demo, use a trusted emulator context to add documents under `scores`. Supply `scoreId` (the document ID), `title`, `key` (the trimmed lowercase title), `composer`, `published` (boolean) and `category` (Anthem, Hymn, Gospel, Classical, Contemporary or Other). Keep files, URLs and private fields out of these documents. Refresh the dashboard separately after changing demo content.
+
+## Song details
+
+Select a title in Music to open its detail page. A trusted demo writer can add a matching `songDetails/{scoreId}` document with optional `arranger`, `voicing`, plain-text `lyrics` and a `materials` list. Accepted identifiers are PDF, Soprano, Alto, Tenor, Bass and Reference. Use only synthetic content in development. No public file links are accepted.
+
+To record a performance, include the score ID in the event's `performedScoreIds` array. This is separate from a planned programme. The ten most recent published events with that ID and a past `startsAt` time appear with their titles, dates and venues.

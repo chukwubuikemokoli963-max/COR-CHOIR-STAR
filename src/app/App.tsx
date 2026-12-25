@@ -1,5 +1,5 @@
 import { createContext, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
+import { Link, matchPath, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { ArrowRight, Music, UserRound, Users } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
@@ -7,12 +7,13 @@ import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
 import { Home } from './Home'
+import { SongDetails } from './SongDetails'
 import { Library } from './Library'
 import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, type ChoirModule } from './registry'
+import { directoryRoute, entryRoutes, flags, homePath, morePath, navigation, profileRoute, routes, songRoute, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -47,7 +48,7 @@ export function App() {
     return () => { live = false; stop?.() }
   }, [])
   useEffect(() => {
-    const current = routes.find(item => item.path === path)
+    const current = routes.find(item => matchPath(item.path, path))
     document.title = (current?.label ?? 'Page not found') + ' · COR CHOIR'
     main.current?.focus()
   }, [path, session])
@@ -69,7 +70,7 @@ export function App() {
           <Link className="brand" to={homePath}><Music aria-hidden size={26} /> COR CHOIR</Link>
           <nav aria-label="Main">
             {navigation.map(({ path, label, icon: Icon }) =>
-              <NavLink key={path} to={path} end={path !== morePath}>
+              <NavLink key={path} to={path} end={path !== morePath && path !== '/music'}>
                 <Icon aria-hidden size={20} strokeWidth={1.8} />{label}
               </NavLink>
             )}
@@ -91,6 +92,8 @@ export function App() {
               ? <ChoirProfile auth={auth} service={registration} />
               : <CreateAccount auth={auth} />
           } />
+          {flags.music && services.songs &&
+            <Route path={songRoute.path} element={<SongDetails service={services.songs} />} />}
           {flags.more && services.profile &&
             <Route path={profileRoute.path} element={<MyProfile service={services.profile} />} />}
           {flags.more && services.directory &&

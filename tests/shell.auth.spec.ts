@@ -380,3 +380,49 @@ test('music pages, title and category filters, favorites and device status', asy
   await expect(favorite).toHaveAttribute('aria-pressed', 'false')
   await expect(rows.first()).toContainText('Not downloaded')
 })
+
+async function songFixture() {
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const batch = writeBatch(db)
+    batch.set(doc(db, 'scores/score-0'), {
+      published: true, scoreId: 'score-0', key: 'autumn light', title: 'Autumn Light',
+      composer: 'Test Choir 0', category: 'Anthem',
+    })
+    batch.set(doc(db, 'songDetails/score-0'), {
+      voicing: 'SATB', arranger: 'Demo arranger', lyrics: 'Sample first line\nSample second line',
+      materials: ['PDF', 'Alto', 'Reference'],
+    })
+    for (const title of ['Past recital', 'Future recital', 'Draft recital', 'Other recital']) {
+      batch.set(doc(db, 'events', title), {
+        title, venue: 'Demo hall', published: title !== 'Draft recital',
+        startsAt: Date.now() + (title === 'Future recital' ? 86400000 : -86400000),
+        performedScoreIds: title === 'Other recital' ? ['other'] : ['score-0'],
+      })
+    }
+    await batch.commit()
+  })
+}
+
+test('opens song details from the library and shows only linked past performances', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await songFixture()
+  await login(page, member)
+  await page.getByRole('navigation').getByRole('link', { name: 'Music' }).click()
+  await page.getByRole('link', { name: 'Autumn Light' }).click()
+  await expect(page).toHaveURL('/music/score-0')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Autumn Light')
+  await expect(page.getByText('Arranged by Demo arranger')).toBeVisible()
+  await expect(page.getByText(/Sample second line/)).toBeVisible()
+  for (const label of ['PDF score', 'Soprano', 'Alto', 'Tenor', 'Bass', 'Reference']) {
+    await expect(page.getByText(label, { exact: true })).toBeVisible()
+  }
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('listitem')).toContainText('Past recital')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('link', { name: 'Music library' }).click()
+  await expect(page).toHaveURL('/music')
+  await page.goto('/music/hidden')
+  await expect(page.getByRole('alert')).toContainText('Could not load song details')
+})

@@ -264,3 +264,28 @@ it('keeps favorites private and checks ownership, membership and publication', a
   await assertFails(setDoc(own, value))
   await assertFails(getDocs(query(collection(db, path), limit(10))))
 })
+
+it('protects song details and limits performance queries to published events', async () => {
+  await setAccess('singer09', 'member')
+  await setAccess('pending09', 'member', 'pending')
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    for (const id of ['issued09', 'draft09']) {
+      await setDoc(doc(db, 'scores', id), { published: id === 'issued09' })
+      await setDoc(doc(db, 'songDetails', id), { voicing: 'SATB' })
+    }
+  })
+  const db = applicant('singer09')
+  await assertSucceeds(getDoc(doc(db, 'scores/issued09')))
+  await assertSucceeds(getDoc(doc(db, 'songDetails/issued09')))
+  await assertFails(getDoc(doc(db, 'scores/draft09')))
+  await assertFails(getDoc(doc(db, 'songDetails/draft09')))
+  await assertFails(getDocs(collection(db, 'songDetails')))
+  await assertFails(setDoc(doc(db, 'songDetails/issued09'), { voicing: 'Other' }))
+  await assertFails(getDocs(query(collection(db, 'events'), limit(10))))
+  await assertFails(getDocs(query(collection(db, 'events'), where('published', '==', true), limit(11))))
+  for (const client of [applicant('pending09'), env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDoc(doc(client, 'songDetails/issued09')))
+    await assertFails(getDocs(query(collection(client, 'events'), where('published', '==', true), limit(10))))
+  }
+})

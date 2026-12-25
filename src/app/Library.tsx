@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { songPath } from './registry'
 import { BookOpen, CircleCheck, Cloud, CloudOff, Heart, LibraryBig, Music2, Piano } from 'lucide-react'
 import { categories, type LibraryService, type Score, type ScoreCursor, type ScoreFilter } from '../services/contracts'
 import { ListSearch, Pagination } from '../ui/ListControls'
@@ -15,7 +17,7 @@ function ScoreRow({ score, save, disabled }: {
   return <li>
     <span className="score-cover"><Art aria-hidden size={25} /></span>
     <div>
-      <strong>{score.title}</strong>
+      <strong><Link to={songPath(score.id)}>{score.title}</Link></strong>
       <span>{[score.composer, score.category].filter(Boolean).join(' · ')}</span>
       <small><Status aria-hidden size={14} />{score.download}</small>
     </div>

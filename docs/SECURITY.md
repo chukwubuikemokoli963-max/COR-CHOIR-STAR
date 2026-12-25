@@ -31,3 +31,7 @@ Legacy accounts without a profile can use their existing directory data or enter
 ## COR-08 music
 
 Only active accounts may query published score metadata, with a limit of 11. Client writes to the catalog are denied. Keep all member-visible metadata in a separate collection from private files and administrative fields. A favorite under `musicPreferences/{uid}/favorites/{scoreId}` contains only the flag `saved: true`. Server rules require active ownership and a published target for additions. Even administrators cannot read another account’s favorites. Only the active owner can remove a flag. The list rechecks publication on every page request. A cache hit provides a local indicator only and grants no access rights. No app code writes private content to Cache Storage.
+
+## COR-09 song access
+
+Active members can get an individual published score and its matching song details. Details collection scans and all client writes are denied. Removing publication blocks new reads of both documents. Only active members can query published events in batches of up to ten. Keep private administrative content separate. The practice material identifiers are an allowlist, never remote URLs or file paths.
