@@ -32,4 +32,12 @@ Approved by command and implemented at 1c9f88abffbaaf403c2aebf4a445980122ecfc78 
 
 Local npm run check passed with lint, TypeScript, the production build and 33 tests. Six unit tests, six public browser tests, seven emulator integration tests and fourteen authenticated browser tests passed. Coverage included consent, duplicate protection, self-promotion denial, immutable decisions and live approval and rejection in separate browser sessions.
 
-Only synthetic emulator accounts were used. Authentication and writes remain disabled in production builds. No provisioning, billing or deployment. Different email identities still require a roster check. Live administrator provisioning and privacy retention procedures remain open before release, alongside COR-00 limitations. Awaiting approval before COR-05. COR-05 through COR-23 pending.
+Only synthetic emulator accounts were used. Authentication and writes remain disabled in production builds. No provisioning, billing or deployment. Different email identities still require a roster check. Live administrator provisioning and privacy retention procedures remain open before release, alongside COR-00 limitations.
+
+## COR-05
+
+Approved by command and implemented at 88b672633f4178f90ee4a7b0ab8c29a06e873979 on feat/cor-05-directory, based on COR-04 at 4c641ac. More → Members includes case-insensitive full-name prefix search, SATB filtering and ten entries per page. Only explicitly opted-in applications create listings at approval. Active administrators and the listed member may request that member’s email. Existing registrations remain unlisted.
+
+Local npm run check passed with ESLint, TypeScript, Vite/Workbox and 37 tests. Six unit tests, six public browser tests, nine emulator integration tests and sixteen authenticated browser tests passed. Tests covered duplicate names across pages, combined filtering, email permissions, publication and suspension of the browsing user.
+
+No provisioning, billing, deployment or real data. The composite index is defined locally and needs verification in any future approved live project. Trusted changes to account status or listing consent must maintain the separate directory records as described in SECURITY.md. COR-00 service limitations remain. Awaiting approval before COR-06. COR-06 through COR-23 pending.
