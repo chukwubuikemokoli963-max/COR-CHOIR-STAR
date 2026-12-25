@@ -1,0 +1,2 @@
+# Security
+Default-deny rules, role and account-status enforcement, no self-promotion, verified tokens, file containment, least privilege, private media, PII minimization, secure secrets, synthetic test data, audit logs and emulator tests. Never commit credentials. See SPECIFICATION.md.
