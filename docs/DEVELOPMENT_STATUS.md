@@ -1,0 +1,2 @@
+# Development status
+Documentation initialization only. No application code, Firebase project, tests or deployment verified. Next stage: COR-00 (assessment only). All COR-00 through COR-23 pending. Official logo and UI reference still need uploading. Record stage, commit, tests, blockers and approval after each stage.
