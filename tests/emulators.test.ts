@@ -1,3 +1,4 @@
+import { refreshDashboard } from '../scripts/refresh-dashboard'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
@@ -183,4 +184,37 @@ it('confines profile edits to the active owner and blocks permission changes', a
   await setAccess('soloist', 'member', 'suspended')
   await assertFails(getDoc(own))
   await assertFails(setDoc(own, profile))
+})
+
+it('refreshes a bounded, active-only dashboard summary from published content', async () => {
+  await setAccess('dashboardViewer', 'member')
+  const viewer = doc(applicant('dashboardViewer'), 'dashboard/home')
+  await refreshDashboard()
+  const before = (await getDoc(viewer)).get('activeMembers')
+  await setAccess('newSinger', 'member')
+  await setAccess('newApplicant', 'member', 'pending')
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const batch = writeBatch(db)
+    const now = Date.now()
+    batch.set(doc(db, 'scores/visible'), { published: true })
+    batch.set(doc(db, 'scores/draft'), { published: false })
+    batch.set(doc(db, 'events/past'), { published: true, startsAt: now - 10000 })
+    batch.set(doc(db, 'events/future'), { published: true, startsAt: now + 86400000 })
+    batch.set(doc(db, 'rehearsals/first'), { title: 'Choir practice', venue: 'Chapel', published: true, startsAt: now + 86400000 })
+    batch.set(doc(db, 'rehearsals/later'), { title: 'Later', venue: 'Hall', published: true, startsAt: now + 172800000 })
+    batch.set(doc(db, 'announcements/notice'), { title: 'Scores ready', body: 'Bring a folder.', published: true, publishedAt: now })
+    batch.set(doc(db, 'dashboard/verse'), { reference: 'Psalm 100:1', verse: 'Make a joyful noise unto the LORD, all ye lands.' })
+    await batch.commit()
+  })
+  expect((await getDoc(viewer)).get('activeMembers')).toBe(before)
+  await refreshDashboard()
+  expect((await getDoc(viewer)).data()).toMatchObject({
+    activeMembers: before + 1, scores: 1, upcomingEvents: 1,
+    rehearsal: { title: 'Choir practice' }, announcement: { title: 'Scores ready' },
+    scripture: { reference: 'Psalm 100:1' },
+  })
+  await assertFails(setDoc(viewer, { scores: 999 }))
+  await assertFails(getDoc(doc(applicant('newApplicant'), 'dashboard/home')))
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'dashboard/home')))
 })

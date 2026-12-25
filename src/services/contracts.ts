@@ -53,6 +53,7 @@ export interface Services {
   registration?: RegistrationService
   directory?: DirectoryService
   profile?: ProfileService
+  dashboard?: DashboardService
   storage?: StorageService
   notifications?: NotificationService
 }
@@ -67,4 +68,17 @@ export type Profile = ProfileFields & { role: Role; status: AccountStatus; email
 export interface ProfileService {
   load(): Promise<Profile>
   save(fields: ProfileFields): Promise<void>
+}
+
+export interface Dashboard {
+  activeMembers: number
+  scores: number
+  upcomingEvents: number
+  refreshedAt: number
+  rehearsal: { title: string; venue: string; startsAt: number } | null
+  announcement: { title: string; body: string } | null
+  scripture: { reference: string; verse: string } | null
+}
+export interface DashboardService {
+  load(): Promise<Dashboard | null>
 }

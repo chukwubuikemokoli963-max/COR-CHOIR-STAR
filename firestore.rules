@@ -36,6 +36,9 @@ service cloud.firestore {
     function active(uid) {
       return get(statusPath(uid)).data.status == 'active';
     }
+    match /dashboard/home {
+      allow get: if request.auth != null && active(request.auth.uid);
+    }
     function publishing(uid) {
       return canReview(uid) && get(registrationPath(uid)).data.decision == 'pending'
         && get(registrationPath(uid)).data.get('listed', false) == true

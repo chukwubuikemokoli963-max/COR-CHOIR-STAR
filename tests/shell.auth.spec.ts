@@ -119,7 +119,7 @@ test('simulated Google login without a status document cannot enter the shell', 
   await popup.locator('#add-account-button button').click()
   await popup.locator('#autogen-button').click()
   await popup.locator('button[type=submit]').click()
-  await expect(page.getByRole('heading')).toHaveText('No membership found')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('No membership found')
   await expect(page.getByRole('navigation')).toHaveCount(0)
 })
 
@@ -153,7 +153,7 @@ for (const action of ['Approve', 'Reject'] as const) {
     await listing.check()
     await consent.check()
     await submit.click()
-    await expect(page.getByRole('heading')).toHaveText('Awaiting approval')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Awaiting approval')
     await page.goto('/register')
     await expect(page).toHaveURL('/account-status')
 
@@ -166,14 +166,14 @@ for (const action of ['Approve', 'Reject'] as const) {
       await expect(row).toContainText('Alto')
       await row.getByRole('button', { name: action }).click()
       await row.getByRole('button', { name: 'Cancel' }).click()
-      await expect(page.getByRole('heading')).toHaveText('Awaiting approval')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Awaiting approval')
       await row.getByRole('button', { name: action }).click()
       await row.getByRole('button', { name: /Confirm/ }).click()
       await expect(row).toHaveCount(0)
       if (action === 'Approve') {
         await expect(page).toHaveURL('/home')
         await page.getByRole('link', { name: 'More' }).click()
-        await expect(page.getByRole('heading')).toHaveText('More')
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('More')
         await expect(page.getByText('Membership requests')).toHaveCount(0)
         for (const tab of [page, reviewer]) {
           await tab.getByRole('link', { name: 'Members', exact: true }).click()
@@ -197,7 +197,7 @@ for (const action of ['Approve', 'Reject'] as const) {
         await page.getByRole('searchbox').fill('Edited ' + singer)
         await expect(page.getByRole('listitem')).toContainText('Bass')
       } else {
-        await expect(page.getByRole('heading')).toHaveText('Registration declined')
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Registration declined')
         await page.goto('/home')
         await expect(page).toHaveURL('/account-status')
       }
@@ -213,7 +213,7 @@ test('an existing email cannot register twice and an unfinished profile can resu
   await expect(page.getByRole('alert')).toContainText('If you already registered')
   await login(page, member)
   await page.getByRole('link', { name: 'Complete registration' }).click()
-  await expect(page.getByRole('heading')).toHaveText('Choir profile')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choir profile')
   await expect(page.getByText(member.email)).toBeVisible()
 })
 
@@ -271,4 +271,27 @@ test('directory combines search with SATB filters and stable pages without leaki
   await reader.status('suspended')
   await expect(page).toHaveURL('/account-status')
   await expect(rows).toHaveCount(0)
+})
+
+test('home displays the rehearsal, published totals, notice, scripture and shortcuts', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'dashboard/home'), {
+      activeMembers: 513, scores: 125, upcomingEvents: 4, refreshedAt: Date.now(),
+      rehearsal: { title: 'Sunday preparation', venue: 'Main chapel', startsAt: Date.now() + 86400000 },
+      announcement: { title: 'Choir robes', body: 'Bring your robe.' },
+      scripture: { reference: 'Psalm 100:1', verse: 'Make a joyful noise unto the LORD, all ye lands.' },
+    })
+  })
+  await login(page, member)
+  await expect(page.getByText('Sunday preparation')).toBeVisible()
+  await expect(page.getByText('Main chapel')).toBeVisible()
+  await expect(page.getByText('Bring your robe.')).toBeVisible()
+  await expect(page.getByText('Psalm 100:1')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Active members/ })).toContainText('513')
+  await expect(page.getByRole('link', { name: /Upcoming events/ })).toContainText('4')
+  await expect(page.getByRole('link', { name: /Scores/ })).toContainText('125')
+  await page.getByRole('link', { name: /Next rehearsal/ }).click()
+  await expect(page).toHaveURL('/rehearsals')
 })

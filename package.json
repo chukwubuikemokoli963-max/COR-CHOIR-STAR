@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dashboard:refresh": "node scripts/refresh-dashboard.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
