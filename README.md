@@ -1,0 +1,2 @@
+# COR CHOIR STAR
+Independent mobile-first choir management PWA for 500+ members. Display name: COR CHOIR. Read AGENTS.md and docs/SPECIFICATION.md. In Codex, start with COR-00; see docs/PROMPT_REGISTRY.md. No application implementation or deployment yet.
