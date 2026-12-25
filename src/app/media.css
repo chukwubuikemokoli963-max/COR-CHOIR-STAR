@@ -1,0 +1,16 @@
+.practice > * + * { border-top: 1px solid var(--border); }
+.practice button {
+  font: inherit; font-size: .9rem; font-weight: 600; color: var(--burgundy);
+  background: #f9edf0; border: none; border-radius: 14px; cursor: pointer;
+  display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 10px;
+}
+.practice button:focus-visible, .score-paper:focus-visible { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+.practice button:disabled { opacity: .55; cursor: default; }
+.practice .material { min-height: 58px; gap: 6px; }
+.practice strong { margin-right: auto; font-weight: 600; }
+.file-row audio, .file-row small { display: block; width: 100%; margin-bottom: 12px; }
+.file-row [role=alert] { color: var(--burgundy); }
+.pdf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; }
+.score-paper { overflow: auto; max-height: 72vh; margin: 12px 0; border: 1px solid var(--border); }
+.score-paper canvas { max-width: none; vertical-align: middle; }
+.song-columns:has(.score-paper) { grid-template-columns: minmax(0, 1fr); }

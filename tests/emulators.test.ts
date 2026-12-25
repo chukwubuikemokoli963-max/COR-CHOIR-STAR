@@ -289,3 +289,30 @@ it('protects song details and limits performance queries to published events', a
     await assertFails(getDocs(query(collection(client, 'events'), where('published', '==', true), limit(10))))
   }
 })
+
+it('limits fixture files to the active member, published score and listed material', async () => {
+  await setAccess('viewer10', 'member')
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    await setDoc(doc(db, 'scores/item10'), { published: true })
+    await setDoc(doc(db, 'songDetails/item10'), { materials: ['PDF', 'Alto', 'Unknown'] })
+    for (const kind of ['PDF', 'Bass', 'Alto', 'Unknown']) {
+      await setDoc(doc(db, 'scores/item10/materials', kind), { published: kind !== 'Alto' })
+    }
+  })
+  const db = applicant('viewer10')
+  const path = 'scores/item10/materials'
+  const pdf = doc(db, path, 'PDF')
+  await assertSucceeds(getDoc(pdf))
+  await assertFails(getDocs(collection(db, path)))
+  await assertFails(setDoc(pdf, { offlineAllowed: true }))
+  for (const kind of ['Alto', 'Bass', 'Unknown']) await assertFails(getDoc(doc(db, path, kind)))
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), path, 'PDF')))
+  await setAccess('viewer10', 'member', 'suspended')
+  await assertFails(getDoc(pdf))
+  await setAccess('viewer10', 'member')
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'scores/item10'), { published: false })
+  })
+  await assertFails(getDoc(pdf))
+})

@@ -38,8 +38,13 @@ export interface DirectoryService {
 export interface DataService {
   observeAccess(uid: string, listener: (access: Access, canReview?: boolean) => void): () => void
 }
+export type PracticeFile = { id: string; title: string; kind: Material }
 export interface StorageService {
-  open(fileId: string, signal: AbortSignal): Promise<Blob>
+  open(file: PracticeFile): Promise<Blob>
+  save(file: PracticeFile): Promise<void>
+  list(): Promise<PracticeFile[]>
+  readSaved(file: PracticeFile): Promise<Blob>
+  remove(file: PracticeFile): Promise<void>
   clearPrivateCache(): Promise<void>
 }
 export interface NotificationService {

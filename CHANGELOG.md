@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-10 Add PDF viewing, audio controls and offline practice files.
 - COR-09 Add song details and event-linked performance history.
 - COR-08 Add the searchable music library and private favorites.
 - COR-07 Add the member dashboard and cached choir totals.

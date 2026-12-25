@@ -1,3 +1,4 @@
+import { testPDF, silence } from './sampleMedia'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { doc, setDoc, writeBatch } from 'firebase/firestore'
@@ -425,4 +426,93 @@ test('opens song details from the library and shows only linked past performance
   await expect(page).toHaveURL('/music')
   await page.goto('/music/hidden')
   await expect(page.getByRole('alert')).toContainText('Could not load song details')
+})
+
+async function mediaFixture() {
+  await songFixture()
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    for (const kind of ['PDF', 'Alto', 'Reference']) {
+      await setDoc(doc(db, 'scores/score-0/materials', kind), {
+        published: true, offlineAllowed: kind !== 'Reference',
+        bytes: kind === 'PDF' ? testPDF() : silence(),
+        contentType: kind === 'PDF' ? 'application/pdf' : 'audio/wav',
+      })
+    }
+  })
+}
+
+test('views PDFs, plays audio, saves permitted files offline and purges on logout', async ({ page, request, context }) => {
+  test.setTimeout(70000)
+  const member = await fixture(request)
+  await member.status('active')
+  await mediaFixture()
+  await login(page, member)
+  await expect(page).toHaveURL('/home')
+  await page.goto('/music/score-0')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Open PDF score').click()
+  await expect(page.getByRole('img', { name: 'Score page 1' })).toBeVisible({ timeout: 20000 })
+  await button('Next').click()
+  await expect(page.getByRole('img', { name: 'Score page 2' })).toBeVisible()
+  await button('Zoom in').click()
+  await expect(button('Fit width')).toBeVisible()
+  await button('Close PDF score').click()
+  await button('Open Alto').click()
+  const audio = page.getByLabel('Autumn Light · Alto')
+  await expect(audio).toHaveJSProperty('controls', true)
+  await expect(audio).toHaveJSProperty('duration', 1)
+  await audio.evaluate(element => (element as HTMLAudioElement).play())
+  await expect(audio).toHaveJSProperty('paused', false)
+  await button('Download Reference').click()
+  await expect(page.getByText(/online use only/)).toBeVisible()
+  await button('Download PDF score').click()
+  await expect(page.getByText('Saved for offline use')).toHaveCount(1)
+  await button('Download Alto').click()
+  await expect(page.getByText('Saved for offline use')).toHaveCount(2)
+  await context.setOffline(true)
+  await expect(page.getByRole('heading', { name: 'Downloads' })).toBeVisible()
+  await button('Open PDF score').click()
+  await expect(page.getByRole('img', { name: 'Score page 1' })).toBeVisible()
+  await button('Open Alto').click()
+  await expect(audio).toHaveJSProperty('duration', 1)
+  await button('Remove Alto').click()
+  await expect(button('Open Alto')).toHaveCount(0)
+  await expect(button('Open PDF score')).toBeVisible()
+  await context.setOffline(false)
+  await page.getByRole('navigation').getByRole('link', { name: 'More' }).click()
+  await page.getByRole('link', { name: 'Downloads' }).click()
+  await expect(button('Open PDF score')).toBeVisible()
+  await button('Sign out').click()
+  await expect(page).toHaveURL('/sign-in')
+  expect(await page.evaluate(uid => caches.has('cor-scores-v1-' + uid), member.uid)).toBe(false)
+})
+
+test('reports insufficient device space without saving a partial file', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await mediaFixture()
+  await login(page, member)
+  await expect(page).toHaveURL('/home')
+  await page.goto('/music/score-0')
+  await page.evaluate(() => { navigator.storage.estimate = async () => ({ quota: 100, usage: 99 }) })
+  await page.getByRole('button', { name: 'Download Alto' }).click()
+  await expect(page.getByRole('alert')).toContainText('Storage is full')
+  expect(await page.evaluate(uid => caches.has('cor-scores-v1-' + uid), member.uid)).toBe(false)
+})
+
+test('suspension clears downloaded material and closes access', async ({ page, request }) => {
+  const member = await fixture(request)
+  await member.status('active')
+  await mediaFixture()
+  await login(page, member)
+  await expect(page).toHaveURL('/home')
+  await page.goto('/music/score-0')
+  await page.getByRole('button', { name: 'Download Alto' }).click()
+  await expect(page.getByText('Saved for offline use')).toBeVisible()
+  await page.getByRole('link', { name: 'Music library' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Autumn Light' })).toContainText('Downloaded')
+  await member.status('suspended')
+  await expect(page.getByRole('heading', { name: 'Account suspended' })).toBeVisible()
+  await expect.poll(() => page.evaluate(uid => caches.has('cor-scores-v1-' + uid), member.uid)).toBe(false)
 })

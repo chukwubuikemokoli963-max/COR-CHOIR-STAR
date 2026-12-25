@@ -30,8 +30,14 @@ Legacy accounts without a profile can use their existing directory data or enter
 
 ## COR-08 music
 
-Only active accounts may query published score metadata, with a limit of 11. Client writes to the catalog are denied. Keep all member-visible metadata in a separate collection from private files and administrative fields. A favorite under `musicPreferences/{uid}/favorites/{scoreId}` contains only the flag `saved: true`. Server rules require active ownership and a published target for additions. Even administrators cannot read another account’s favorites. Only the active owner can remove a flag. The list rechecks publication on every page request. A cache hit provides a local indicator only and grants no access rights. No app code writes private content to Cache Storage.
+Only active accounts may query published score metadata, with a limit of 11. Client writes to the catalog are denied. Keep all member-visible metadata in a separate collection from private files and administrative fields. A favorite under `musicPreferences/{uid}/favorites/{scoreId}` contains only the flag `saved: true`. Server rules require active ownership and a published target for additions. Even administrators cannot read another account’s favorites. Only the active owner can remove a flag. The list rechecks publication on every page request. A cache hit provides a local indicator only and grants no access rights. Only the emulator adapter can save authorized synthetic media.
 
 ## COR-09 song access
 
 Active members can get an individual published score and its matching song details. Details collection scans and all client writes are denied. Removing publication blocks new reads of both documents. Only active members can query published events in batches of up to ten. Keep private administrative content separate. The practice material identifiers are an allowlist, never remote URLs or file paths.
+
+## COR-10 emulator media boundaries
+
+Firestore rules require an active account, a published parent score, an allowed material name present in the corresponding details and a published material document. Clients cannot list the subcollection or alter flags. The download adapter requires an explicit offlineAllowed flag. This controls the app action only. A person able to view a file can potentially copy it.
+
+A successful online membership check establishes access in memory. Offline fallback displays only that account’s local files in the existing tab and cannot open other member pages. Sign-out invalidates pending saves and deletes the account cache. Observed revocation also initiates deletion. If deletion fails, clear browser site data. Local browser storage is shared by the origin and is not a secure vault. Revocation cannot reach a disconnected device immediately or recover copies. Use synthetic fixtures only. A production storage and revocation policy still requires approval.
