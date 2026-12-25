@@ -32,3 +32,9 @@ The Music route accepts a single score ID. The details adapter retrieves the pub
 The loopback emulator supplies small whole-file fixtures on demand. PDF.js loads only on view or save, with its worker code in the same lazy module so already-open tabs can render while disconnected. The PDF chunk is excluded from Workbox installation. Rendering uses a bounded canvas, one page at a time. Labeled native audio controls use a temporary blob URL that is revoked on unmount. Neither player accepts external URLs.
 
 The download adapter uses Cache Storage named `cor-scores-v1-{encodedUid}`. Keys are `/offline/scores/{encodedScoreId}` for PDF and the same path with a kind suffix for recordings. The cache entry holds its own display metadata. The app checks the available quota when reported and handles a failed cache write. Workbox does not serve these keys. Opening from Downloads while online requests current permission and content again. These emulator reads deliberately do not implement streaming. The live bandwidth, Range, CORS, file access and identity requirements in COR-00 remain unresolved.
+
+## Rehearsal list
+
+Upcoming includes the current instant. Past uses a strict earlier-than comparison. The client fixes the cutoff at mount or period change so that it does not drift between pages. Reload for a new cutoff. The cursor uses the start time and document ID in the same direction. Ascending and descending composite indexes are declared locally and require live verification. Display dates use Africa/Lagos.
+
+The list requests up to eleven documents for each ten rows. Expanding Linked music queries up to ten score IDs per page using the catalog's publication and scoreId index. The adapter restores rehearsal order and skips missing, duplicate and unpublished scores. Collapsed rows do not request music. A hundred members each viewing one page and expanding one row could return up to 2,100 documents before rule dependencies or retries.

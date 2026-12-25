@@ -1,0 +1,39 @@
+.rehearsals { max-width: 800px; margin: auto; }
+.rehearsals h1 { font-size: clamp(2.3rem, 6vw, 3.2rem); outline: none; color: var(--maroon); }
+.rehearsals button, .rehearsals li a, .venue {
+  display: inline-flex; align-items: center; gap: 7px; font: inherit;
+}
+.rehearsals button, .rehearsals li a {
+  background: transparent; color: var(--burgundy); border: none; font-weight: 600;
+  font-size: .94rem; cursor: pointer; min-height: 44px; justify-content: center;
+}
+.rehearsals button:focus-visible { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+.rehearsals button:disabled { opacity: .55; cursor: default; }
+.period { display: flex; gap: 4px; border-radius: 30px; padding: 4px; background: #f7ebed; margin: 22px 0; }
+.period button { border-radius: 24px; flex: 1; }
+.period button[aria-pressed=true] { background: var(--burgundy); color: white; }
+.rehearsals ol { list-style: none; padding: 0; }
+.rehearsals li {
+  background: white; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px;
+  padding: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; overflow-wrap: anywhere;
+}
+.date-stamp {
+  text-align: center; align-self: start; background: #fcf3de; color: #70470a; padding: 10px 0;
+  width: 70px; border-radius: 14px; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 650;
+}
+.date-stamp b { display: block; font: 600 2rem/1.1 var(--heading); color: var(--maroon); }
+.rehearsals h2 { font-size: 1.65rem; margin: 0 0 7px; }
+.rehearsals time, .venue, .no-music { display: flex; color: var(--muted); font-size: .9rem; }
+.rehearsals svg { flex-shrink: 0; }
+.venue { margin: 5px 0; }
+.no-music { padding-top: 10px; font-style: italic; }
+.show-music { padding: 0; }
+.show-music[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.rehearsals li a { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--border); }
+.no-rehearsals { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (max-width: 560px) {
+  .rehearsals li { padding: 16px 12px; gap: 12px; }
+  .date-stamp { width: 48px; }
+  .rehearsals .list-pages { flex-wrap: wrap; }
+  .rehearsals h2 { font-size: 1.45rem; }
+}

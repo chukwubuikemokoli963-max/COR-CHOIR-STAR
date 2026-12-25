@@ -61,3 +61,9 @@ To record a performance, include the score ID in the event's `performedScoreIds`
 On a song page, use View for PDF pages or Listen for a recording. Use the download button to save an allowed file and **More → Downloads** to open or remove it. When the browser goes offline, a previously verified, still-open tab shows Downloads. Keep that tab open. A cold offline launch cannot authenticate. Sign-out clears the account’s cache. If a device reports insufficient space, remove saved files and retry.
 
 The tests use two PDF pages with simple rectangles and a one-second silent WAV. The local fixture format under `scores/{scoreId}/materials/{kind}` is `published` and `offlineAllowed` booleans, Firestore `bytes` and a `contentType` of application/pdf, audio/wav, audio/mpeg or audio/ogg. Keep synthetic fixtures well below the document size limit. Production authentication and private media remain disabled. No Drive or paid storage integration is configured.
+
+## Rehearsal list
+
+Select **Rehearsals** to switch between Upcoming and Past. Dates and times use West Africa Time. Expand Linked music to see the published scores in rehearsal order. Select a title to open the song.
+
+Use trusted synthetic emulator fixtures under `rehearsals/{id}` with a `title`, `venue`, `published` boolean, `startsAt` in UTC epoch milliseconds and optional `scoreIds` array. Use catalog IDs with matching scoreId fields. Refresh the dashboard separately for its cached next rehearsal.

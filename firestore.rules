@@ -50,6 +50,10 @@ service cloud.firestore {
     match /songDetails/{id} {
       allow get: if publishedScore(id);
     }
+    match /rehearsals/{id} {
+      allow list: if request.auth != null && active(request.auth.uid)
+        && request.query.limit <= 11 && resource.data.published == true;
+    }
     match /events/{id} {
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 10 && resource.data.published == true;

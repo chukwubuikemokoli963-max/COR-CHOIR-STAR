@@ -91,3 +91,13 @@ Added lazy PDF.js rendering with pagination and zoom, labeled native playback, p
 Local npm run check passed all 55 tests including 28 authenticated phone and desktop checks. The tests exercised online-only restrictions, offline PDF and audio use, removal, low space and revocation. Production npm audit reported zero vulnerabilities. The large PDF chunk is excluded from initial precaching.
 
 Synthetic emulator fixtures only. Offline use requires an already verified open tab. Cold offline launch, live media, Range delivery and immediate offline revocation remain unsupported. No paid services, provisioning or deployment. The owner also requested COR-11.
+
+## COR-11
+
+Implementation commit 9498d75f119f3caaeb293ceb1ffed1efc9b1eaac on feat/cor-11-rehearsals.
+
+Rehearsals shows upcoming and past practices, WAT dates and times, venues and expandable links to published scores. The list uses stable ten-item pages. Linked music is loaded on demand in rehearsal order.
+
+Local npm run check passed all 58 tests including 16 emulator checks and 30 authenticated phone and desktop checks. Covered same-time pagination, period changes, withdrawn music, access rules and navigation into song details. Reviewed the layout at 375px and 1200px.
+
+Only synthetic data was used. Live indexes and quotas remain unverified. No live provisioning, billing or deployment. Awaiting approval before COR-12. COR-12 through COR-23 pending.
