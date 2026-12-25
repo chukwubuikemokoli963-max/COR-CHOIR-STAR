@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-03 added local Firebase sign-in, reset requests, tab-scoped sessions, status routing and owner-only status reads. Member routes now require confirmed active status.
 - COR-02 added the welcome page at / with the original logo and offline routes to registration and sign-in. The existing shell moved to /home.
 - COR-01 added the mobile-first PWA shell, module registry, service contracts, local auth adapter, deny-all rules, tests and CI checks.
 - Initialized project instructions, specifications and command registry.
