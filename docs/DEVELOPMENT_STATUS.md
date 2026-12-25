@@ -81,3 +81,13 @@ Members can open a published score from Music to read credits, lyrics, practice 
 Local npm run check passed all 48 tests, including denied reads, publication filters and phone and desktop navigation. Only synthetic fixtures were used.
 
 This stage lists PDF, SATB and reference materials. Viewing and playback follow in COR-10. Live private delivery remains blocked under COR-00. No billing, provisioning or deployment. The owner also requested COR-10.
+
+## COR-10
+
+Implementation commit 4f6c48f6685c012e8aa75de664c0df9c13dcfbdf on feat/cor-10-media.
+
+Added lazy PDF.js rendering with pagination and zoom, labeled native playback, permission-aware downloads, quota feedback and cache removal on sign-out or observed suspension. More → Downloads manages saved files.
+
+Local npm run check passed all 55 tests including 28 authenticated phone and desktop checks. The tests exercised online-only restrictions, offline PDF and audio use, removal, low space and revocation. Production npm audit reported zero vulnerabilities. The large PDF chunk is excluded from initial precaching.
+
+Synthetic emulator fixtures only. Offline use requires an already verified open tab. Cold offline launch, live media, Range delivery and immediate offline revocation remain unsupported. No paid services, provisioning or deployment. The owner also requested COR-11.
