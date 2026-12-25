@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-07 Add the member dashboard and cached choir totals.
 - COR-06 Add private member profiles and authorized edits.
 - COR-05 added an opt-in members directory under More with name search, voice filters, cursor pagination and separate email access rules.
 - COR-04 added registration, consent, duplicate protection and administrator decisions with live applicant status updates.

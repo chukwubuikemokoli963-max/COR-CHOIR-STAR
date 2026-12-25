@@ -51,3 +51,13 @@ Active members can edit their name, voice part and avatar under More → My prof
 Local npm run check passed all 38 tests, including owner permissions, reload, directory synchronization and phone and desktop regression checks.
 
 Avatars use initials or preset music icons. There is no photo upload. No live provisioning, billing or deployment. The owner also requested COR-07 in the same message.
+
+## COR-07
+
+Implementation commit 381e586a03a36226d57a3cf7f671e5595bb097f3 on feat/cor-07-dashboard.
+
+Home shows the next rehearsal in West Africa Time, shortcuts, active members, published scores, upcoming events, the latest announcement and scripture. Active members read a single shared snapshot.
+
+Local npm run check passed all 41 tests after narrowing a navigation assertion to the page heading. Coverage includes aggregate freshness, publication filters, access rules and mobile and desktop navigation.
+
+Refresh manually using npm run dashboard:refresh in the demo emulator. Scheduling and live index verification remain open. No live provisioning, billing or deployment. The owner also requested COR-08.
