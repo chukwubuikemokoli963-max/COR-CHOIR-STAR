@@ -8,4 +8,12 @@ Requested by the project owner after COR-00. Scaffold implemented at 762b3ad825c
 
 Local npm run check passed with Node 24, Java 21 and Chromium. ESLint, TypeScript and Vite/Workbox succeeded. Three unit, four browser and three emulator tests passed. Production npm audit reported zero vulnerabilities. Browser checks covered routing and offline shell reloads. Synthetic tests verified sign-out and denial of guest and member reads and writes. No live data, provisioning, billing or deployment.
 
-COR-00 service blockers remain open. All sections beyond the public shell are placeholders. The logo and reference were provided in chat only. Awaiting approval before COR-02. COR-02 through COR-23 pending.
+COR-00 service blockers remain open. All sections beyond the public shell are placeholders. The logo and reference were provided in chat only.
+
+## COR-02
+
+Approved by command and implemented at ad63a7befbbe21f22c80b0afb6c34cef3690168a on feat/cor-02-welcome, based on COR-01 at d037660. Welcome is now the launch screen. The repository contains the original logo from the provided Drive link. Its checksum matched the source and the built asset was byte-identical. The reference screenshot remains in chat.
+
+Local npm run check passed with ESLint, TypeScript, Vite/Workbox, three unit tests, eight Chromium tests and three emulator tests. Checks included offline navigation, keyboard access, original logo delivery and existing shell routes. No live services, billing or deployment. No COR-02 blockers.
+
+The registration and sign-in links currently lead to placeholders. COR-00 service limitations remain. Awaiting approval before COR-03. COR-03 through COR-23 pending.
