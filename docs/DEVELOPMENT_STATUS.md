@@ -141,3 +141,13 @@ Active members can browse released announcements, open a message and page throug
 Local npm run check passed all 78 tests, including 21 emulator and 38 authenticated browser checks. The suite covers publication timing, pinning, administrator role loss, legacy upgrades and pagination.
 
 The release flag is verified at publication time. Production indexes remain unverified. Synthetic fixtures only. No billing, deployment or live provisioning. The owner also requested COR-16.
+
+## COR-16
+
+Implementation commit 8d2c956794e8d105e9dcea787404bc92fcbb4319 on feat/cor-16-notifications.
+
+More → Notifications shows up to five items per enabled category. Members can filter unread updates and manage their private read status. A rescheduled event becomes unread again. Pinning a notice leaves a single inbox entry.
+
+Local checks covered 15 unit tests, six public browser tests, 22 emulator tests and 40 authenticated browser tests. The first run passed 82 of 83. The calendar test now waits for each filter change before paging and passed four repeat runs across phone and desktop. Lint and type checking passed again.
+
+Push remains disabled pending trusted sender verification. The centre refreshes on demand. Synthetic data only. No live provisioning, billing or deployment. The owner also requested COR-17.
