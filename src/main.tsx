@@ -11,7 +11,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
       {/* Commit route and filter changes with the triggering input, before the next interaction. */}
-    <BrowserRouter useTransitions={false}><App /></BrowserRouter>
+      <BrowserRouter useTransitions={false}><App /></BrowserRouter>
     </ErrorBoundary>
   </StrictMode>,
 )

@@ -189,3 +189,11 @@ Local npm run check passed all 98 tests across 15 unit, six guest, 27 emulator a
 The isolated load run completed 220 sessions across 600 synthetic member records. At 100 concurrent clients the 95th percentile was 13.460 seconds with new clients and 6.886 seconds with reused connections. See docs/COR-20.md for the workload, performance concerns, shell budget and quota risks.
 
 These local results do not verify live capacity. Further performance testing, physical device checks and verified quotas remain necessary before release. No live data, billing or deployment. Awaiting approval before COR-21. COR-21 through COR-23 pending.
+
+## COR-21 — Engineering stabilization in progress
+
+The owner suspended feature work and requested an audit and remediation of COR-00 through COR-20. The [combined draft #22](https://github.com/chukwubuikemokoli963-max/COR-CHOIR-STAR/pull/22) on `fix/cor-21-stabilization` contains all 21 original heads. Their historical failures have not been reclassified. The [engineering audit](COR-21.md) records every job, source findings, verification, quota estimates and proposed integration plan.
+
+GitHub Actions passed [c42cedc](https://github.com/chukwubuikemokoli963-max/COR-CHOIR-STAR/actions/runs/51939270756) and [57de2d6](https://github.com/chukwubuikemokoli963-max/COR-CHOIR-STAR/actions/runs/51940245526). These are separate revisions. Require repeat success on the final candidate and follow the [Definition of Done](DEFINITION_OF_DONE.md). Applying branch protection was blocked by GitHub HTTP 403 on both supported API paths. The [proposed ruleset](COR-21-ruleset.json) is pending administrative application and verification. An independent reviewer and owner approval are required.
+
+No merge, deployment, billing or live member access. The broader registry handover, COR-22 and COR-23 remain pending.
