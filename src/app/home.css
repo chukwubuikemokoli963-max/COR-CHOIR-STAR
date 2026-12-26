@@ -1,0 +1,38 @@
+.dashboard { overflow-wrap: anywhere; }
+.home-title, .home-title a, .next-practice p, .updates h2 { display: flex; gap: 8px; align-items: center; }
+.home-title { justify-content: space-between; margin-bottom: 24px; }
+.home-title span { letter-spacing: .13em; text-transform: uppercase; font-size: .72rem; color: var(--muted); }
+.home-title h1 { font-size: clamp(1.9rem, 4vw, 2.85rem); margin-top: 6px; }
+.home-title a { color: var(--burgundy); font-weight: 600; min-height: 44px; white-space: nowrap; }
+.next-practice { display: block; padding: 38px 5%; }
+.next-practice h2 { margin: 14px 0 10px; font-size: clamp(1.8rem, 4vw, 2.9rem); }
+.next-practice p { margin: 6px 0 0; }
+.next-practice > * { max-width: 60%; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 24px; }
+.stats a { color: var(--muted); text-align: center; font-size: .9rem; }
+.stats a + a { border-left: 1px solid var(--border); }
+.stats svg { color: #926515; }
+.stats strong { display: block; font-weight: 600; font-size: 1.7rem; color: var(--burgundy); }
+.freshness { text-align: right; font-size: .76rem; color: var(--muted); }
+.dashboard #shortcuts { font-size: 1.9rem; margin: 22px 0 14px; }
+.dashboard .shortcut { padding: 14px 18px; font-size: 1rem; border-radius: 14px; }
+.dashboard .symbol { width: 42px; height: 42px; }
+.updates { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.updates section { background: #f8edef; border-radius: var(--radius); padding: 24px; }
+.updates section + section { background: #fcf3de; }
+.updates h2 { font-size: 1.6rem; margin: 0 0 14px; color: var(--burgundy); }
+.updates p { margin: 6px 0 0; line-height: 1.5; }
+.updates blockquote { font: 600 1.45rem/1.25 var(--heading); margin: 0 0 10px; }
+.updates cite { font-size: .9rem; }
+@media (max-width: 760px) {
+  .updates { grid-template-columns: 1fr; gap: 12px; }
+  .home-title a { font-size: .84rem; }
+  .dashboard .shortcuts { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dashboard .shortcut { flex-direction: column; padding: 12px 2px; gap: 6px; font-size: .81rem; }
+  .dashboard .arrow { display: none; }
+  .next-practice { padding: 24px 18px 46px; }
+  .next-practice::before { background-position: right -18px bottom -8px; background-size: auto 88px; }
+  .next-practice > * { max-width: 100%; }
+  .stats a { font-size: .78rem; padding-inline: 4px; }
+  .stats strong { font-size: 1.35rem; }
+}

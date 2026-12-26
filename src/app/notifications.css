@@ -1,0 +1,24 @@
+.inbox :is(h1,h2), .inbox-bar, .inbox-filter, .inbox li, .preferences label {
+  display: flex; align-items: center; gap: 10px;
+}
+.inbox .inbox-bar { gap: 4px; }
+.inbox-bar > span { margin-right: auto; color: var(--muted); font-size: .9rem; }
+.inbox-bar button { min-width: 44px; justify-content: center; }
+.inbox-filter { margin: 12px 0; padding: 4px; border-radius: 28px; background: #f7ebed; }
+.inbox-filter button { flex: 1; border-radius: 24px; justify-content: center; }
+.inbox-filter button[aria-pressed=true] { background: var(--burgundy); color: white; }
+.inbox-help { font-size: .9rem; }
+.inbox h2 { color: var(--maroon); margin-top: 28px; }
+.inbox ul { margin: 8px 0; }
+.inbox li { gap: 0; margin: 8px 0; padding-right: 10px; }
+.inbox li a { flex: 1; min-width: 0; padding: 16px 8px 16px 16px; }
+.inbox li time { display: block; color: var(--muted); margin-top: 5px; font-size: .83rem; }
+.inbox li button { font-size: .8rem; min-width: 76px; justify-content: center; }
+.inbox .unseen { border-left: 4px solid var(--burgundy); background: #fff8ec; }
+.inbox .seen strong { font-weight: 500; }
+.inbox .seen button { color: var(--muted); }
+.preferences { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin: 14px 0; }
+.preferences legend { font-weight: 600; }
+.preferences label { min-height: 44px; cursor: pointer; }
+.preferences input { width: 20px; height: 20px; accent-color: var(--burgundy); }
+.preferences .board-action { margin-top: 12px; }

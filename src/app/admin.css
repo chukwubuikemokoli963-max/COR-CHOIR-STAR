@@ -1,0 +1,30 @@
+.admin { margin-top: 22px; }
+.admin-sections { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.admin button, .admin input, .admin select {
+  min-width: 0; max-width: 100%; color: var(--ink); background: white; font: inherit;
+  border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; min-height: 44px;
+}
+.admin button { display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: .91rem; font-weight: 600; color: var(--burgundy); cursor: pointer; }
+.admin button:is(:hover,:focus-visible) { border-color: var(--burgundy); }
+.admin button:disabled { opacity: .6; cursor: default; }
+.admin button[aria-pressed=true] { background: var(--burgundy); color: var(--white); }
+.admin :is(button,input,select):focus-visible { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+.admin small { color: var(--muted); overflow-wrap: anywhere; }
+.admin-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+.admin-heading h2 { margin: 0; }
+.admin form { padding: clamp(15px, 3vw, 28px); margin-top: 20px; background: white; border-radius: var(--radius); border: 1px solid var(--border); }
+.admin fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; min-width: 0; margin: 22px 0; border: 0; padding: 0; }
+.admin label { display: grid; gap: 7px; font-size: .95rem; font-weight: 600; }
+.admin .wide { grid-column: 1 / -1; }
+.admin label:has([type=checkbox]) { display: flex; align-items: center; min-height: 44px; }
+.admin input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--burgundy); }
+.admin form p { margin-block: 18px; line-height: 1.5; }
+.admin form [role=alert] { color: var(--burgundy); }
+.admin .review li > div { min-width: 0; }
+@media (max-width: 600px) {
+  .admin-sections { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-sections button { font-size: .83rem; padding-inline: 5px; }
+  .admin fieldset { grid-template-columns: minmax(0,1fr); }
+  .admin .list-pages button { padding-inline: 6px; }
+}

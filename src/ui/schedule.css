@@ -1,0 +1,33 @@
+.plan { max-width: 760px; margin: auto; overflow-wrap: anywhere; }
+.plan .plan-link, .plan-action, .plan-heading :is(p, time), .plan h2 {
+  display: flex; align-items: center; gap: 9px;
+}
+.plan svg { flex-shrink: 0; }
+.plan .plan-link { color: var(--burgundy); font-weight: 600; min-height: 44px; width: fit-content; margin-bottom: 10px; }
+.plan-heading {
+  color: white; background: radial-gradient(ellipse at top right, #ad2745, transparent 80%), var(--maroon);
+  border-radius: var(--radius); padding: clamp(22px, 5vw, 36px);
+}
+.plan-heading > span { display: flex; align-items: center; gap: 9px; color: var(--champagne); font-size: .94rem; }
+.plan-heading h1 { margin: 16px 0; font-size: clamp(2rem, 6vw, 3.1rem); }
+.plan-heading p { margin: 8px 0 0; }
+.plan-action {
+  width: 100%; justify-content: center; padding: 15px; margin-top: 16px; border: none;
+  background: var(--burgundy); color: white; border-radius: 14px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.plan :is(button, select):focus-visible { outline: 3px solid var(--burgundy); outline-offset: 3px; }
+.plan > section { padding: clamp(18px, 4vw, 28px); background: white; border: 1px solid var(--border); margin-top: 16px; border-radius: var(--radius); }
+.plan > .plan-notes { background: #fcf3de; border-color: transparent; }
+.plan section p { line-height: 1.65; white-space: pre-line; margin: 10px 0 0; }
+.plan h2 { margin: 0 0 12px; color: var(--maroon); font-size: 1.7rem; }
+.timeline { padding: 0; margin: 12px 0 0; list-style: none; }
+.timeline li { display: grid; grid-template-columns: 5.7rem 1fr; gap: 12px; padding: 14px 0; }
+.timeline li + li { border-top: 1px solid var(--border); }
+.timeline time { color: var(--burgundy); font-size: .91rem; }
+.timeline strong { font-weight: 550; }
+.plan select { display: block; width: 100%; margin: 8px 0; border: 1px solid #cbbabe; background: white; font: inherit; border-radius: 12px; padding: 12px; }
+.plan .list-pages button { min-height: 44px; color: var(--burgundy); background: transparent; border: none; font: inherit; cursor: pointer; }
+.plan .list-pages button:disabled { opacity: .5; }
+.plan .score-link { width: 100%; margin: 0; padding: 10px 0; justify-content: space-between; }
+.plan .score-link + .score-link { border-top: 1px solid var(--border); }
+.timeline li > span { color: var(--burgundy); }

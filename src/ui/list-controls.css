@@ -1,0 +1,16 @@
+.list-search {
+  display: flex; align-items: center; gap: 10px; color: var(--muted);
+  background: var(--white); border-radius: 14px; padding: 0 6px 0 16px; border: 1px solid #cbbabe;
+}
+.list-search input {
+  flex: 1; min-width: 0; background: transparent; border: none;
+  color: var(--ink); font: inherit; padding: 15px 0; outline: none;
+}
+.list-search input::-webkit-search-cancel-button { display: none; }
+.list-search button { width: 44px; }
+.list-pages { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.list-pages span { color: var(--muted); font-size: .9rem; }
+.list-search:focus-within { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .list-pages button { padding: 0; }
+}

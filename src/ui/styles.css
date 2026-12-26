@@ -1,0 +1,105 @@
+:root {
+  --burgundy: #800020;
+  --maroon: #680d16;
+  --gold: #d4af37;
+  --champagne: #f5cf79;
+  --ivory: #fffdf8;
+  --white: #fff;
+  --black: #080808;
+  --ink: #301b21;
+  --muted: #67565a;
+  --border: #e9dfd4;
+  --heading: 'Cormorant Garamond', Georgia, serif;
+  --radius: 20px;
+  font: 100% 'DM Sans Variable', system-ui, sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body, h1, h2 { margin: 0; }
+h1, h2, .brand { font: 600 2.25rem/1.05 var(--heading); }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 3px solid var(--burgundy); outline-offset: 3px; }
+main:focus { outline: none; }
+.skip { position: fixed; top: -10rem; z-index: 5; background: white; padding: 1rem; }
+.skip:focus { top: 6px; left: 6px; }
+.wrap { width: min(1100px, 90%); margin-inline: auto; }
+header { background: var(--white); border-bottom: 1px solid var(--border); }
+.bar, .brand, nav, nav a, .site, .shortcut, .ornament { display: flex; align-items: center; }
+.bar { justify-content: space-between; min-height: 86px; }
+.brand { gap: 10px; color: var(--burgundy); letter-spacing: .035em; font-size: 1.75rem; min-height: 44px; }
+nav { gap: clamp(18px, 2.5vw, 44px); }
+nav a { position: relative; gap: 8px; min-height: 48px; color: var(--muted); font-size: .94rem; font-weight: 550; }
+nav a:is(:hover, [aria-current]) { color: var(--burgundy); }
+nav a[aria-current]::after {
+  content: ''; position: absolute; inset: auto 0 -19px;
+  height: 3px; background: var(--burgundy); border-radius: 4px;
+}
+main { padding: clamp(28px, 4vw, 56px) 0; }
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(42px, 6vw, 84px) 6%;
+  color: var(--ivory);
+  background: radial-gradient(ellipse at 75% 40%, #a02340, var(--burgundy) 49%, #510013);
+  border-radius: calc(var(--radius) + 6px);
+}
+.banner::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: url('./staff.svg') right center / auto 100% no-repeat;
+}
+.site { font-size: .78rem; letter-spacing: .18em; font-weight: 650; color: var(--champagne); text-transform: uppercase; gap: 14px; }
+.site span { height: 1px; width: 38px; background: currentColor; }
+.banner h1 { font-size: clamp(2.5rem, 5.8vw, 4.6rem); margin-top: 20px; letter-spacing: -.035em; }
+h2 { margin: clamp(32px, 4vw, 54px) 0 22px; }
+.shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.shortcut {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 5px 16px #5e310909;
+  padding: 32px 8%;
+  gap: 18px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.symbol { display: grid; place-items: center; background: #fbf0f1; color: var(--burgundy); border-radius: 50%; width: 56px; height: 56px; }
+.arrow { margin-left: auto; color: var(--burgundy); }
+.shortcut:hover { border-color: var(--gold); color: var(--burgundy); }
+.ornament { justify-content: center; gap: 16px; color: var(--gold); margin-top: 56px; }
+.ornament::before, .ornament::after { content: ''; width: 78px; background: var(--border); height: 1px; }
+.notice { text-align: center; margin: 12vh auto; color: var(--burgundy); }
+.notice h1 { margin: 18px 0; font-size: 3rem; }
+.notice p { color: var(--muted); }
+.notice a { display: inline-block; border-radius: 12px; background: var(--burgundy); color: white; padding: 14px 24px; }
+@media (max-width: 900px) {
+  .bar { min-height: 70px; justify-content: center; }
+  .brand { font-size: 1.5rem; }
+  nav {
+    position: fixed; z-index: 2; inset: auto 0 0; gap: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--white); border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 24px #59001808;
+  }
+  nav a { flex: 1; flex-direction: column; justify-content: center; gap: 5px; min-height: 70px; font-size: clamp(.66rem, 2.8vw, .8rem); }
+  nav a[aria-current]::after { inset: 0 26% auto; }
+  nav a:focus-visible { outline-offset: -4px; }
+  main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .shortcut { padding: 24px 14px; font-size: 1rem; gap: 10px; }
+  .symbol { width: 44px; height: 44px; }
+  .symbol svg { width: 23px; }
+  .banner::before { background-size: 66% auto; }
+}
+@media (max-width: 700px) {
+  main { padding-top: 20px; }
+  .banner { padding: 30px 6% 144px; border-radius: var(--radius); }
+  .banner::before { background-size: auto 148px; background-position: right bottom -3px; }
+  .site { font-size: .65rem; letter-spacing: .14em; gap: 9px; }
+  .site span { width: 24px; }
+  .banner h1 { font-size: clamp(1.95rem, 9.5vw, 3rem); margin-top: 14px; }
+  .shortcuts { grid-template-columns: 1fr; gap: 12px; }
+  .shortcut { padding: 14px 18px; gap: 16px; border-radius: 15px; }
+  h2 { font-size: 1.9rem; margin: 28px 0 16px; }
+  .ornament { margin-top: 28px; }
+}

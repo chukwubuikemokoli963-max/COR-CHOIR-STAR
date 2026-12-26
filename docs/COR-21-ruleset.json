@@ -1,0 +1,64 @@
+{
+  "name": "COR reviewed integration",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "refs/heads/main",
+        "refs/heads/docs/cor-00-assessment",
+        "refs/heads/feat/cor-01-scaffold",
+        "refs/heads/feat/cor-02-welcome",
+        "refs/heads/feat/cor-03-auth",
+        "refs/heads/feat/cor-04-registration",
+        "refs/heads/feat/cor-05-directory",
+        "refs/heads/feat/cor-06-profile",
+        "refs/heads/feat/cor-07-dashboard",
+        "refs/heads/feat/cor-08-library",
+        "refs/heads/feat/cor-09-song",
+        "refs/heads/feat/cor-10-media",
+        "refs/heads/feat/cor-11-rehearsals",
+        "refs/heads/feat/cor-12-rehearsal-details",
+        "refs/heads/feat/cor-13-events",
+        "refs/heads/feat/cor-14-event-details",
+        "refs/heads/feat/cor-15-announcements",
+        "refs/heads/feat/cor-16-notifications",
+        "refs/heads/feat/cor-17-more",
+        "refs/heads/feat/cor-18-settings",
+        "refs/heads/feat/cor-19-administration"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": true,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          {
+            "context": "scaffold",
+            "integration_id": 15368
+          }
+        ]
+      }
+    }
+  ]
+}
