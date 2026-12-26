@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
 import { testPDF, silence } from './sampleMedia'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
@@ -944,4 +945,85 @@ test('administration manages access and catalog metadata and shows the audit tra
   await admin.status('active')
   await expect(page).toHaveURL('/more')
   await expect(button('Audit trail')).toHaveCount(0)
+})
+
+test('keyboard navigation and automated accessibility checks on core screens', async ({ page, request }) => {
+  test.setTimeout(150000)
+  const account = await fixture(request)
+  await account.status('active', 'administrator')
+  const issues: string[] = []
+  async function scan() {
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    for (const issue of result.violations) {
+      for (const node of issue.nodes) issues.push([new URL(page.url()).pathname, issue.id, ...node.target].join(' '))
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await page.goto('/sign-in')
+  await expect(page.getByLabel('Email address')).toBeVisible()
+  await scan()
+  await login(page, account)
+  await expect(page).toHaveURL('/home')
+  await expect(page.locator('main')).toBeFocused()
+  await scan()
+  await page.getByRole('navigation').getByText('More').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Members', exact: true })).toBeFocused()
+  await scan()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByText('Directory privacy')).toBeVisible()
+  await expect(page.getByLabel('List me in Members')).toBeVisible()
+  await scan()
+  await page.getByRole('link', { name: /Notification preferences/ }).click()
+  await expect(page.getByRole('checkbox', { name: 'Events' })).toBeVisible()
+  await scan()
+  await page.goto('/more/administration')
+  await page.getByRole('button', { name: 'Events', exact: true }).click()
+  await page.getByRole('button', { name: 'New event' }).click()
+  await scan()
+  expect(issues).toEqual([])
+})
+
+test('one account shares preferences across devices while downloads stay local and revocation closes both', async ({
+  page, request, browser,
+}, testInfo) => {
+  test.setTimeout(90000)
+  const member = await fixture(request)
+  await member.status('active')
+  await mediaFixture()
+  const phone = testInfo.project.name === 'desktop'
+  const other = await browser.newPage({
+    viewport: phone ? { width: 320, height: 720 } : { width: 1280, height: 800 },
+    hasTouch: phone, timezoneId: 'America/New_York',
+  })
+  try {
+    for (const tab of [page, other]) {
+      await login(tab, member)
+      await expect(tab).toHaveURL('/home')
+    }
+    await page.goto('/more/notifications?preferences=1')
+    await page.getByRole('checkbox', { name: 'Events' }).uncheck()
+    await page.getByText('Save preferences').click()
+    await expect(page).toHaveURL('/more/notifications')
+    await other.goto('/more/notifications?preferences=1')
+    const events = other.getByRole('checkbox', { name: 'Events' })
+    await expect(events).toBeVisible()
+    await expect(events).not.toBeChecked()
+    await page.goto('/music/score-0')
+    await page.getByRole('button', { name: 'Download Alto' }).click()
+    await expect(page.getByText('Saved for offline use')).toBeVisible()
+    await other.goto('/more/settings')
+    await expect(other.getByText('No saved files on this device.')).toBeVisible()
+    await page.context().setOffline(true)
+    await expect(page.getByRole('button', { name: 'Open Alto' })).toBeVisible()
+    await member.status('suspended')
+    await expect(other.getByText('Account suspended')).toBeVisible()
+    await page.context().setOffline(false)
+    await expect(page.getByText('Account suspended')).toBeVisible({ timeout: 30000 })
+    await expect.poll(() => page.evaluate(uid => caches.has('cor-scores-v1-' + uid), member.uid)).toBe(false)
+  } finally {
+    await other.close()
+  }
 })

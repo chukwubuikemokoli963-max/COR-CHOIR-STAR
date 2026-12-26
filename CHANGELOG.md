@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-20 Test security, accessibility, offline access and capacity.
 - COR-19 Add audited administration for members and choir content.
 - COR-18 Add directory privacy and offline storage controls to Settings.
 - COR-17 Organize More and restrict membership review to Administration.

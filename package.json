@@ -17,7 +17,9 @@
     "test:e2e": "playwright test",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-cor-choir",
     "test:rules": "firebase emulators:exec --only auth,firestore --project demo-cor-choir 'vitest run --testTimeout=20000 tests/emulators.test.ts && COR_AUTH_TESTS=true playwright test'",
-    "check": "npm run lint && npm test && npm run build && npm run test:e2e && npm run test:rules"
+    "check": "npm run lint && npm test && npm run build && npm run test:budget && npm run test:e2e && npm run test:rules",
+    "test:load": "firebase emulators:exec --only firestore --project demo-cor-choir \"node scripts/simulate-load.mjs\"",
+    "test:budget": "node scripts/check-budget.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.0",
@@ -30,6 +32,7 @@
     "react-router": "^7.18.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.66.1",

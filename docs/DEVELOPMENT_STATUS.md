@@ -179,3 +179,13 @@ Active administrators can review applications, manage other accounts and roles, 
 Local lint, type checking, build, 15 unit tests and 25 emulator checks passed. Eight of ten targeted browser cases passed initially. The two portal tests passed on rerun after selecting the role field by its accessible combobox name. The tests exercised role changes, drafting, publication, withdrawal, audit history and loss of access.
 
 Only synthetic records were used. No billing, live provisioning or deployment. The owner also requested COR-20.
+
+## COR-20
+
+Implementation commit 14a124635da2117c8a93ac3bbd4ddfd5adde720c on test/cor-20-validation.
+
+Local npm run check passed all 98 tests across 15 unit, six guest, 27 emulator and 50 authenticated Chromium cases. Automated accessibility checks led to corrected notification button names. Cross-device checks covered preference sync, device-local downloads and suspension during offline use. The production dependency audit reported zero known vulnerabilities.
+
+The isolated load run completed 220 sessions across 600 synthetic member records. At 100 concurrent clients the 95th percentile was 13.460 seconds with new clients and 6.886 seconds with reused connections. See docs/COR-20.md for the workload, performance concerns, shell budget and quota risks.
+
+These local results do not verify live capacity. Further performance testing, physical device checks and verified quotas remain necessary before release. No live data, billing or deployment. Awaiting approval before COR-21. COR-21 through COR-23 pending.

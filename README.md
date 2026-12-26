@@ -16,7 +16,7 @@ Run `npm run build` then `npm run preview` to check the installable app on local
 
 ## Synthetic tests
 
-- `npm run check` runs lint, unit tests, TypeScript, the PWA build, Chromium tests and local Auth/Firestore integration tests. CI runs the same sequence. First use downloads the Firestore emulator. Stop any manually running emulators first.
+- `npm run check` runs lint, unit tests, TypeScript, the PWA build, quota and asset budget checks, Chromium tests and local Auth/Firestore integration tests. CI runs the same sequence. First use downloads the Firestore emulator. Stop any manually running emulators first.
 - For manual testing, start `npm run emulators` and run `VITE_USE_EMULATORS=true npm run dev` in a second terminal. The client connects to Auth on loopback port 9099 in this mode only. Firestore on port 8080 enforces the membership rules described in [SECURITY.md](docs/SECURITY.md). Use synthetic data only.
 - The demo ID needs no cloud credentials. Regular dev and production builds stay signed out. No server, private media, push or deployment integration is configured.
 
@@ -121,3 +121,9 @@ Open **More → Administration** with an active synthetic administrator. The pag
 - **Audit trail** shows the latest administrative actions first. Use the page controls for older records. Use **Refresh** after another administrator makes a change.
 
 The dashboard remains a snapshot. Use the existing emulator refresh command after changing its sources.
+
+## Local validation
+
+Run `npm run check` for the regression suite. The budget check reads the built files and projections from the COR-00 model. After checking out a different commit, rebuild before running `npm run test:budget` separately.
+
+With other emulators stopped, run `npm run test:load` separately on an idle machine. It starts a fresh local Firestore emulator for demo-cor-choir. The script seeds 600 synthetic member records, runs 20 and 100 simultaneous client sessions, then repeats the 100-client session with the same connections. It refuses a non-loopback target or populated test collections. It never clears a database. See [validation results](docs/COR-20.md) for the measured workload, quota assumptions and remaining limits.
