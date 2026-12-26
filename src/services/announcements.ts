@@ -1,6 +1,8 @@
+import type { Auth } from 'firebase/auth'
+import { logChange } from './audit'
 import {
-  addDoc, collection, doc, documentId, getDocFromServer, getDocsFromServer, limit,
-  orderBy, query, setDoc, startAfter, where, type Firestore,
+  writeBatch, collection, doc, documentId, getDocFromServer, getDocsFromServer, limit,
+  orderBy, query, startAfter, where, type Firestore,
 } from 'firebase/firestore'
 import type { Announcement, AnnouncementCursor, AnnouncementService } from './contracts'
 import { validId } from './schedule'
@@ -15,7 +17,7 @@ export async function recentAnnouncements(db: Firestore, after?: AnnouncementCur
   }))
 }
 
-export function announcementService(db: Firestore): AnnouncementService {
+export function announcementService(auth: Auth, db: Firestore): AnnouncementService {
   const pin = doc(db, 'announcementBoard/pin')
   async function loadItem(id: string): Promise<Announcement> {
     if (!validId(id)) throw new Error('Invalid announcement')
@@ -48,13 +50,20 @@ export function announcementService(db: Firestore): AnnouncementService {
       return { item, pinned: pointer.get('id') === id }
     },
     async publish(title, body) {
-      const ref = await addDoc(collection(db, 'announcements'), {
+      const ref = doc(collection(db, 'announcements'))
+      const batch = writeBatch(db)
+      batch.set(ref, {
+        auditId: logChange(db, batch, auth.currentUser?.uid, 'announcements', ref.id, 'published'),
         title: title.trim(), body: body.trim(), published: true, released: true, publishedAt: Date.now(),
       })
+      await batch.commit()
       return ref.id
     },
     async pin(id) {
-      await setDoc(pin, { id })
+      const batch = writeBatch(db)
+      const auditId = logChange(db, batch, auth.currentUser?.uid, 'announcementBoard', 'pin', id ? 'pinned ' + id : 'cleared')
+      batch.set(pin, { id, auditId })
+      await batch.commit()
     },
   }
 }

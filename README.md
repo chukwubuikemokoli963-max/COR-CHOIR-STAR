@@ -111,3 +111,13 @@ Active administrators can open **More → Administration** to review membership 
 Under **More → Settings**, choose **My profile** or **Notification preferences** to edit your account. **List me in Members** publishes your name and voice part to active members. You and active administrators can also see your directory email. Uncheck the box to remove both directory records. Your application and private profile are retained.
 
 **Clear downloads** asks for confirmation before removing all saved practice files for this account on this device. You stay signed in and can download permitted files again. **Sign out** at the bottom of Settings also clears these files.
+
+## Administration
+
+Open **More → Administration** with an active synthetic administrator. The page opens on **Approvals**. **Members** and **Announcements** open the existing directory and publishing board.
+
+- **Members & roles** lists reviewed accounts by role. Check the account ID against the choir roster, especially for unlisted members. Choose **Edit**, review the proposed role and status, and confirm. You cannot edit your own access. Suspension and deactivation remove directory visibility. A reactivated member must opt in again.
+- **Music**, **Rehearsals** and **Events** support creating and editing catalogue entries. Check **Published to active members** to release an entry or uncheck it to return to draft. Dates use West Africa Time. This editor manages metadata and visibility. It preserves linked scores, programmes and private media. It cannot upload recordings or alter media permissions.
+- **Audit trail** shows the latest administrative actions first. Use the page controls for older records. Use **Refresh** after another administrator makes a change.
+
+The dashboard remains a snapshot. Use the existing emulator refresh command after changing its sources.

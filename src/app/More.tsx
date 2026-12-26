@@ -4,7 +4,8 @@ import {
 import { Link } from 'react-router'
 import type { RegistrationService, Services } from '../services/contracts'
 import { SettingsControls } from './SettingsControls'
-import { ReviewQueue } from './Registration'
+import { Admin } from './Admin'
+import './admin.css'
 import {
   adminRoute, announcementsRoute, directoryRoute, downloadsRoute, morePath, notificationsRoute, profileRoute, settingsRoute,
 } from './registry'
@@ -46,7 +47,7 @@ export function More({ services, admin }: MenuProps & { admin: boolean }) {
         </div>
       </section>
     </div>
-    {admin && services.registration && <div className="menu-admin">
+    {admin && services.registration && services.admin && <div className="menu-admin">
       <MenuItem route={adminRoute} icon={ShieldCheck} />
     </div>}
   </div>
@@ -74,6 +75,6 @@ export function Administration({ services, registration }: MenuProps & { registr
       {services.directory && <MenuItem route={directoryRoute} icon={Users} />}
       {services.announcements && <MenuItem route={announcementsRoute} icon={Megaphone} />}
     </div>
-    <ReviewQueue service={registration} />
+    {services.admin && <Admin service={services.admin} registration={registration} />}
   </div>
 }

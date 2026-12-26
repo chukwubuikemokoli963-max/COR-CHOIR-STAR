@@ -169,3 +169,13 @@ Implementation commit 3f71a680f5076689740e889dac2ba3352dd155a2 on feat/cor-18-se
 Settings connects profile and notification editing with directory consent, confirmed removal of private downloads and sign-out. Active members can opt in or remove the listing and contact together. Manual clearing leaves the session usable.
 
 Local lint and build passed alongside 15 unit, 23 emulator and 10 targeted phone and desktop tests covering access changes, storage, notifications and sign-out. Synthetic data only. No deployment or billing. The owner also requested COR-19.
+
+## COR-19
+
+Implementation commit c17cc0ed808ce382bf4c2fb5d08f6303a700e73e on feat/cor-19-administration.
+
+Active administrators can review applications, manage other accounts and roles, and draft, publish or revise music and calendar metadata. Administration links to existing member and announcement tools. Suspension removes directory projections. Administrative writes require matching immutable audit entries. Private media and detailed programmes remain unchanged.
+
+Local lint, type checking, build, 15 unit tests and 25 emulator checks passed. Eight of ten targeted browser cases passed initially. The two portal tests passed on rerun after selecting the role field by its accessible combobox name. The tests exercised role changes, drafting, publication, withdrawal, audit history and loss of access.
+
+Only synthetic records were used. No billing, live provisioning or deployment. The owner also requested COR-20.

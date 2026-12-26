@@ -70,3 +70,9 @@ The adapter joins up to fifteen IDs against the member’s receipts in a single 
 The route registry includes `/more/settings` and `/more/administration`. Opening More or Settings renders links from the available services without loading member records, an inbox count or pending applications. The notification preferences link opens `/more/notifications?preferences=1`. Saving or closing the panel removes the query parameter.
 
 The administration route mounts the review queue only for an active administrator with a registration service. Role loss unmounts the queue, detaches its listener and redirects an active member to More. Inactive accounts follow the shared session redirects. Firestore rules independently enforce access to registrations, contacts and announcement changes. These links reuse existing operations and grant no new permissions.
+
+## Administration
+
+Management pages load on demand, nine rows and one lookahead per query. A roster page joins up to nine directory names. Other sections do not subscribe to the application queue. Cursors use the last visible Firestore snapshot. Audit ordering uses the server timestamp. Server transactions compare the prior audit ID for stale edits and preserve unrelated fields on catalogue records.
+
+Include one additional audit write for each administrative mutation, plus rule lookups and transaction retries in pilot estimates. A listed approval costs six document writes. Suspension can add two directory deletes. The member and administrator areas share the same collections, announcements board and approval service.

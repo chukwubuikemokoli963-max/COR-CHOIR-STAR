@@ -1,3 +1,4 @@
+import { logChange } from '../src/services/audit'
 import { releaseLegacyAnnouncements } from '../scripts/release-announcements'
 import { refreshDashboard } from '../scripts/refresh-dashboard'
 import { afterAll, beforeAll, expect, it } from 'vitest'
@@ -70,7 +71,7 @@ function review(actor: string, uid: string, decision: 'approved' | 'rejected', e
   const db = applicant(actor)
   const batch = writeBatch(db)
   batch.update(doc(db, 'registrations', uid), {
-    decision, reviewedAt: serverTimestamp(), reviewedBy: actor, ...extra,
+    auditId: logChange(collection(db, 'adminAudit').firestore, batch, actor, 'registrations', uid, decision), decision, reviewedAt: serverTimestamp(), reviewedBy: actor, ...extra,
   })
   batch.set(doc(db, 'accountStatus', uid), decision === 'approved'
     ? { status: 'active', role: 'member' }
@@ -394,10 +395,21 @@ it('limits released announcements to active members and publishing and pins to a
   const reader = applicant('reader15')
   const notice = { title: 'Meeting update', body: 'First line\nSecond line', released: true, publishedAt: Date.now(), published: true }
   const ref = doc(admin, 'announcements/published15')
-  await assertSucceeds(setDoc(ref, notice))
-  await assertFails(setDoc(ref, { ...notice, title: 'Overwrite' }))
-  await assertFails(setDoc(doc(admin, 'announcements/early15'), { ...notice, publishedAt: Date.now() + 86400000 }))
-  await assertFails(setDoc(doc(admin, 'announcements/bad15'), { ...notice, body: '   ' }))
+  function post(id: string, data: object) {
+    const batch = writeBatch(admin)
+    const auditId = logChange(ref.firestore, batch, 'poster15', 'announcements', id, 'published')
+    return batch.set(doc(admin, 'announcements', id), { ...data, auditId }).commit()
+  }
+  function pin(id: string | null) {
+    const batch = writeBatch(admin)
+    const auditId = logChange(ref.firestore, batch, 'poster15', 'announcementBoard', 'pin', id ? 'pinned ' + id : 'cleared')
+    return batch.set(doc(admin, 'announcementBoard/pin'), { id, auditId }).commit()
+  }
+  await assertFails(setDoc(ref, notice))
+  await assertSucceeds(post('published15', notice))
+  await assertFails(post('published15', { ...notice, title: 'Overwrite' }))
+  await assertFails(post('early15', { ...notice, publishedAt: Date.now() + 86400000 }))
+  await assertFails(post('bad15', { ...notice, body: '   ' }))
   await assertFails(setDoc(doc(reader, 'announcements/other15'), notice))
   await assertFails(setDoc(doc(reader, 'announcementBoard/pin'), { id: 'published15' }))
   await env.withSecurityRulesDisabled(async context => {
@@ -407,9 +419,9 @@ it('limits released announcements to active members and publishing and pins to a
   })
   for (const id of ['draft15', 'future15']) {
     await assertFails(getDoc(doc(reader, 'announcements', id)))
-    await assertFails(setDoc(doc(admin, 'announcementBoard/pin'), { id }))
+    await assertFails(pin(id))
   }
-  await assertSucceeds(setDoc(doc(admin, 'announcementBoard/pin'), { id: 'published15' }))
+  await assertSucceeds(pin('published15'))
   const feed = collection(reader, 'announcements')
   const published = where('published', '==', true)
   const released = where('released', '==', true)
@@ -418,7 +430,7 @@ it('limits released announcements to active members and publishing and pins to a
   await assertFails(getDocs(query(feed, published, limit(10))))
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'announcements/published15')))
   await setAccess('poster15', 'administrator', 'suspended')
-  await assertFails(setDoc(doc(admin, 'announcementBoard/pin'), { id: null }))
+  await assertFails(pin(null))
   await assertFails(getDoc(ref))
 })
 
@@ -485,4 +497,73 @@ it('requires active owners to publish and withdraw both directory records togeth
   expect((await getDoc(contact)).exists()).toBe(false)
   await setAccess('privacy', 'member', 'suspended')
   await assertFails(publish(email))
+})
+
+it('requires a fresh, accurate and immutable audit record for each admin write', async () => {
+  await setAccess('admin19', 'administrator')
+  await setAccess('member19', 'member')
+  const admin = applicant('admin19')
+  const member = applicant('member19')
+  const item = { title: 'Test', key: 'test', category: 'Hymn', composer: '', published: false, scoreId: 'entry19' }
+  const record = doc(admin, 'scores/entry19')
+  const create = (db: typeof admin, actor: string, action: string, extra = {}) => {
+    const batch = writeBatch(db)
+    const auditId = logChange(collection(db, 'scores').firestore, batch, actor, 'scores', 'entry19', action)
+    return batch.set(doc(db, 'scores/entry19'), { ...item, auditId, ...extra }).commit()
+  }
+  await assertFails(setDoc(record, item))
+  await assertFails(create(member, 'member19', 'draft'))
+  await assertFails(create(admin, 'member19', 'draft'))
+  await assertFails(create(admin, 'admin19', 'published'))
+  await assertFails(create(admin, 'admin19', 'draft', { url: 'private' }))
+  await assertFails(create(admin, 'admin19', 'draft', { key: 'wrong' }))
+  await assertSucceeds(create(admin, 'admin19', 'draft'))
+  const key = (await getDoc(record)).get('auditId')
+  await assertFails(getDoc(doc(member, 'scores/entry19')))
+  await assertFails(setDoc(record, { ...item, composer: 'Replacement', auditId: key }))
+  await assertFails(deleteDoc(record))
+  const entry = doc(admin, 'adminAudit', key)
+  const audit = { actor: 'admin19', scope: 'scores', target: 'entry19', action: 'draft', at: serverTimestamp() }
+  await assertFails(setDoc(entry, audit))
+  await assertFails(setDoc(doc(collection(admin, 'adminAudit')), audit))
+  await assertFails(deleteDoc(entry))
+  await assertFails(getDocs(query(collection(member, 'adminAudit'), limit(1))))
+  await assertFails(getDocs(query(collection(admin, 'adminAudit'), limit(11))))
+  await assertSucceeds(getDocs(query(collection(admin, 'adminAudit'), limit(10))))
+})
+
+it('allows only active administrators to manage other reviewed users and removes both public projections', async () => {
+  await setAccess('access19', 'administrator')
+  await setAccess('managed19', 'member')
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore()
+    await setDoc(doc(db, 'directory/managed19'), { name: 'Managed', voice: 'Alto', key: 'managed' })
+    await setDoc(doc(db, 'directoryContacts/managed19'), { email: 'managed19@example.test' })
+  })
+  const change = (actor: string, target: string, status: string, role: string, clear = false) => {
+    const db = applicant(actor)
+    const batch = writeBatch(db)
+    const ref = doc(db, 'accountStatus', target)
+    const auditId = logChange(ref.firestore, batch, actor, 'accountStatus', target, status + ' ' + role)
+    batch.update(ref, { status, role, auditId })
+    if (clear) {
+      batch.delete(doc(db, 'directory', target))
+      batch.delete(doc(db, 'directoryContacts', target))
+    }
+    return batch.commit()
+  }
+  for (const uid of ['managed19', 'access19']) await assertFails(change(uid, uid, 'active', 'administrator'))
+  await assertFails(change('access19', 'first', 'active', 'member'))
+  await assertFails(change('access19', 'declined', 'active', 'member'))
+  await assertFails(change('access19', 'managed19', 'active', 'unknown'))
+  await assertFails(change('access19', 'managed19', 'suspended', 'member'))
+  await assertSucceeds(change('access19', 'managed19', 'suspended', 'member', true))
+  await assertSucceeds(change('access19', 'managed19', 'active', 'section-leader'))
+  const user = applicant('managed19')
+  expect((await getDoc(doc(user, 'directory/managed19'))).exists()).toBe(false)
+  expect((await getDoc(doc(user, 'directoryContacts/managed19'))).exists()).toBe(false)
+  await assertFails(getDocs(query(collection(user, 'accountStatus'), limit(10))))
+  await assertFails(getDocs(query(collection(applicant('access19'), 'accountStatus'), limit(11))))
+  await setAccess('access19', 'administrator', 'suspended')
+  await assertFails(change('access19', 'managed19', 'active', 'member'))
 })

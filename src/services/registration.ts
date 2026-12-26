@@ -1,3 +1,4 @@
+import { logChange } from './audit'
 import type { Auth } from 'firebase/auth'
 import {
   collection, doc, limit, onSnapshot, query, serverTimestamp, where, writeBatch, type Firestore,
@@ -34,6 +35,7 @@ export function registrationService(auth: Auth, db: Firestore): RegistrationServ
       if (!reviewer) throw new Error('Sign in required')
       const batch = writeBatch(db)
       batch.update(doc(db, 'registrations', uid), {
+        auditId: logChange(db, batch, reviewer.uid, 'registrations', uid, decision),
         decision, reviewedBy: reviewer.uid, reviewedAt: serverTimestamp(),
       })
       batch.set(doc(db, 'accountStatus', uid), decision === 'approved'

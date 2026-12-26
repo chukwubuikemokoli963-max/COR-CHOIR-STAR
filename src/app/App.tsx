@@ -127,7 +127,7 @@ export function App() {
             <Route path={songRoute.path} element={<SongDetails service={services.songs} storage={services.storage} />} />}
           {flags.more && <>
             <Route path={settingsRoute.path} element={<Settings services={services} />} />
-            <Route path={adminRoute.path} element={session === 'active-admin' && registration
+            <Route path={adminRoute.path} element={session === 'active-admin' && services.admin && registration
               ? <Administration services={services} registration={registration} />
               : <Navigate replace to={morePath} />} />
           </>}
