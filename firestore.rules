@@ -17,6 +17,41 @@ service cloud.firestore {
     function canReview(uid) {
       return request.auth != null && !owner(uid) && administrator();
     }
+    // A protected write and its new, immutable audit record must point to each other.
+    function logged(scope, id, action) {
+      let key = request.resource.data.auditId;
+      let path = /databases/$(database)/documents/adminAudit/$(key);
+      return key is string && key.matches('[a-zA-Z0-9]{20}') && !exists(path)
+        && getAfter(path).data == {'actor': request.auth.uid, 'scope': scope, 'target': id,
+          'at': request.time, 'action': action};
+    }
+    function linked(key, audit) {
+      let path = /databases/$(database)/documents/$(audit.scope)/$(audit.target);
+      return audit.scope in ['accountStatus','registrations','scores','events','rehearsals','announcements','announcementBoard']
+        && audit.target is string && audit.target.matches('[^/]+')
+        && (!exists(path) || get(path).data.get('auditId', '') != key)
+        && getAfter(path).data.auditId == key;
+    }
+    match /adminAudit/{key} {
+      allow create: if request.auth != null && administrator() && linked(key, request.resource.data);
+      allow list: if request.auth != null && administrator() && request.query.limit <= 10;
+    }
+    function managementRead() {
+      return request.auth != null && administrator() && request.query.limit <= 10;
+    }
+    function metadata(scope, id, fields) {
+      let data = request.resource.data;
+      return request.auth != null && administrator()
+        && (resource == null ? data.keys().hasOnly(fields) : data.diff(resource.data).affectedKeys().hasOnly(fields))
+        && data.title is string && data.title.size() <= 120 && data.title.matches('.*\\S.*')
+        && data.published is bool && logged(scope, id, data.published ? 'published' : 'draft');
+    }
+    function scheduled() {
+      let data = request.resource.data;
+      return data.startsAt is int && data.startsAt >= 0 && data.startsAt < 253402300800000
+        && data.venue is string && data.venue.size() <= 160 && data.venue.matches('.*\\S.*')
+        && data.get('endsAt', data.startsAt) >= data.startsAt;
+    }
     function validApplication() {
       let form = request.resource.data;
       return form.keys().hasOnly(['name', 'email', 'voice', 'consent', 'consentVersion', 'submittedAt', 'decision', 'listed'])
@@ -55,6 +90,10 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/rehearsals/$(id)).data.published == true;
     }
     match /rehearsals/{id} {
+      allow list: if managementRead();
+      allow get: if request.auth != null && administrator();
+      allow create, update: if metadata('rehearsals', id, ['title','published','auditId','venue','startsAt'])
+        && scheduled();
       allow get: if request.auth != null && active(request.auth.uid) && resource.data.published == true;
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 11 && resource.data.published == true;
@@ -64,11 +103,21 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/events/$(id)).data.published == true;
     }
     match /events/{id} {
+      allow list: if managementRead();
+      allow get: if request.auth != null && administrator();
+      allow create, update: if metadata('events', id, ['title','published','auditId','venue','startsAt','type'])
+        && scheduled() && request.resource.data.type in ['Service','Concert','Outreach','Wedding','Meeting','Other'];
       allow get: if request.auth != null && active(request.auth.uid) && resource.data.published == true;
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 10 && resource.data.published == true;
     }
     match /scores/{id} {
+      allow list: if managementRead();
+      allow get: if request.auth != null && administrator();
+      allow create, update: if metadata('scores', id, ['title','published','auditId','scoreId','key','category','composer'])
+        && request.resource.data.scoreId == id && request.resource.data.key == request.resource.data.title.lower()
+        && request.resource.data.composer is string && request.resource.data.composer.size() <= 100
+        && request.resource.data.category in ['Anthem','Hymn','Gospel','Classical','Contemporary','Other'];
       allow get: if request.auth != null && active(request.auth.uid) && resource.data.published == true;
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 11 && resource.data.published == true;
@@ -100,7 +149,7 @@ service cloud.firestore {
     }
     function validAnnouncement() {
       let data = request.resource.data;
-      return data.keys().hasOnly(['title', 'body', 'published', 'publishedAt', 'released'])
+      return data.keys().hasOnly(['title', 'body', 'published', 'publishedAt', 'released', 'auditId'])
         && data.title is string && data.title.size() <= 120 && data.title.matches('.*\\S.*')
         && data.body is string && data.body.size() <= 4000 && data.body.matches('(?s).*\\S.*')
         && data.publishedAt is int && data.publishedAt >= request.time.toMillis() - 300000
@@ -111,12 +160,13 @@ service cloud.firestore {
       allow list: if request.auth != null && active(request.auth.uid)
         && request.query.limit <= 11 && resource.data.published == true
         && resource.data.released == true;
-      allow create: if request.auth != null && administrator() && validAnnouncement();
+      allow create: if request.auth != null && administrator() && validAnnouncement() && logged('announcements', id, 'published');
     }
     match /announcementBoard/pin {
       allow get: if request.auth != null && active(request.auth.uid);
       allow create, update: if request.auth != null && administrator()
-        && request.resource.data.keys().hasOnly(['id'])
+        && request.resource.data.keys().hasOnly(['id', 'auditId'])
+        && logged('announcementBoard', 'pin', request.resource.data.id == null ? 'cleared' : 'pinned ' + request.resource.data.id)
         && (request.resource.data.id == null ||
           (request.resource.data.id is string && request.resource.data.id.matches('[^/]+')
             && released(get(/databases/$(database)/documents/announcements/$(request.resource.data.id)).data)));
@@ -158,7 +208,12 @@ service cloud.firestore {
     }
 
     // The directory can be queried without exposing application or contact data.
+    function withdrawing(uid) {
+      return canReview(uid) && active(uid)
+        && getAfter(statusPath(uid)).data.status in ['suspended', 'deactivated'];
+    }
     match /directory/{uid} {
+      allow delete: if withdrawing(uid);
       allow create: if owner(uid) && active(uid)
         && listingMatches(request.resource.data, getAfter(/databases/$(database)/documents/profiles/$(uid)).data)
         && getAfter(/databases/$(database)/documents/directoryContacts/$(uid)).data == {'email': request.auth.token.email};
@@ -176,6 +231,7 @@ service cloud.firestore {
         };
     }
     match /directoryContacts/{uid} {
+      allow delete: if withdrawing(uid);
       allow create: if owner(uid) && active(uid) && request.auth.token.email is string
         && request.resource.data == {'email': request.auth.token.email}
         && existsAfter(/databases/$(database)/documents/directory/$(uid));
@@ -187,7 +243,19 @@ service cloud.firestore {
 
     // Each operation must write the two documents together. Neither document
     // can be used to resurrect an existing or previously reviewed account.
+    function manageable(data) {
+      return data.status in ['active', 'suspended', 'deactivated'] && !data.get('rejected', false)
+        && data.role in ['member','choir-master','executive','section-leader','administrator'];
+    }
     match /accountStatus/{uid} {
+      allow list: if managementRead();
+      allow get: if canReview(uid);
+      allow update: if canReview(uid) && manageable(resource.data) && manageable(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','role','auditId'])
+        && (request.resource.data.status == 'active' ||
+          (!existsAfter(/databases/$(database)/documents/directory/$(uid))
+            && !existsAfter(/databases/$(database)/documents/directoryContacts/$(uid))))
+        && logged('accountStatus', uid, request.resource.data.status + ' ' + request.resource.data.role);
       allow get: if owner(uid);
       allow create: if owner(uid) && request.resource.data == {'status': 'pending'}
         && !exists(registrationPath(uid))
@@ -204,7 +272,8 @@ service cloud.firestore {
         && resource.data.decision == 'pending';
       allow update: if canReview(uid) && resource.data.decision == 'pending'
         && get(statusPath(uid)).data.status == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision', 'reviewedBy', 'reviewedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision', 'reviewedBy', 'reviewedAt', 'auditId'])
+        && logged('registrations', uid, request.resource.data.decision)
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt == request.time
         && projectionComplete(uid)

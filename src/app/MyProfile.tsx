@@ -1,15 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, MicVocal, Music, Pencil, Piano } from 'lucide-react'
 import { Link } from 'react-router'
-import { avatars, voices, type Profile, type ProfileService, type Role } from '../services/contracts'
+import { avatars, voices, roles, type Profile, type ProfileService } from '../services/contracts'
 import { Resource } from '../ui/Resource'
 import { morePath } from './registry'
 import './profile.css'
 
-const roles: Record<Role, string> = {
-  administrator: 'Administrator', member: 'Member', 'choir-master': 'Choir Master',
-  executive: 'Executive', 'section-leader': 'Section Leader',
-}
 
 export function Avatar({ name, avatar }: Pick<Profile, 'name' | 'avatar'>) {
   const Icon = { Mic: MicVocal, Notes: Music, Piano, Initials: null }[avatar]

@@ -61,6 +61,7 @@ export interface NotificationService {
 }
 
 export interface Services {
+  admin?: AdminService
   auth: AuthService
   data?: DataService
   registration?: RegistrationService
@@ -175,4 +176,28 @@ export interface AnnouncementService {
   load(id: string): Promise<{ item: Announcement; pinned: boolean }>
   publish(title: string, body: string): Promise<string>
   pin(id: string | null): Promise<void>
+}
+
+export const roles: Record<Role, string> = {
+  administrator: 'Administrator', member: 'Member', 'choir-master': 'Choir Master',
+  executive: 'Executive', 'section-leader': 'Section Leader',
+}
+export const adminAreas = {
+  accountStatus: 'Members & roles', scores: 'Music', rehearsals: 'Rehearsals', events: 'Events', adminAudit: 'Audit trail',
+} as const
+export type AdminArea = keyof typeof adminAreas
+export type Catalog = 'scores' | 'rehearsals' | 'events'
+export type Metadata = { title: string; published: boolean; composer?: string; category?: string
+  venue?: string; startsAt?: number; type?: string }
+export type AccessChange = { role: Role; status: Exclude<AccountStatus, 'pending'> }
+export type ManagedRecord = { id: string; revision?: string } & (
+  { area: 'accountStatus'; name: string; self: boolean } & AccessChange |
+  { area: Catalog } & Metadata |
+  { area: 'adminAudit'; actor: string; action: string; scope: string; target: string; at: number }
+)
+export type AdminPage = { rows: ManagedRecord[]; next?: () => Promise<AdminPage> }
+export interface AdminService {
+  page(area: AdminArea): Promise<AdminPage>
+  access(member: Extract<ManagedRecord, { area: 'accountStatus' }>, change: AccessChange): Promise<void>
+  save(area: Catalog, data: Metadata, previous?: ManagedRecord): Promise<void>
 }

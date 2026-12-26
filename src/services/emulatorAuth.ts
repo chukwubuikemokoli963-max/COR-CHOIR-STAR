@@ -1,3 +1,4 @@
+import { adminService } from './admin'
 import { initializeApp } from 'firebase/app'
 import {
   browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, createUserWithEmailAndPassword,
@@ -34,13 +35,14 @@ export function createEmulatorServices(): Services {
   const revoke = () => { void media.revoke().catch(() => console.warn('Unable to clear local downloads')) }
   services = {
     storage: media.storage,
+    admin: adminService(auth, db),
     registration: registrationService(auth, db),
     directory: directoryService(auth, db),
     library: libraryService(auth, db),
     songs: songService(db),
     rehearsals: rehearsalService(db),
     events: eventService(db),
-    announcements: announcementService(db),
+    announcements: announcementService(auth, db),
     notifications: notificationService(auth, db),
     profile: profileService(auth, db),
     dashboard: {

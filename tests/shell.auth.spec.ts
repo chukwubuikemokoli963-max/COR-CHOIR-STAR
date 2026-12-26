@@ -892,3 +892,56 @@ test('Settings saves directory privacy, clears downloads without revoking access
   await expect(page).toHaveURL('/sign-in')
   expect(await page.evaluate(uid => caches.has('cor-scores-v1-' + uid), member.uid)).toBe(false)
 })
+
+test('administration manages access and catalog metadata and shows the audit trail', async ({ page, request }) => {
+  test.setTimeout(90000)
+  const admin = await fixture(request)
+  await admin.status('active', 'administrator')
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore()
+    await setDoc(doc(db, 'accountStatus/!demo19'), { status: 'active', role: 'administrator' })
+    await setDoc(doc(db, 'scores/!edit19'), {
+      title: 'Edit sample', published: false, category: 'Hymn', composer: 'Demo', key: 'edit sample', scoreId: '!edit19',
+    })
+  })
+  await login(page, admin)
+  await expect(page).toHaveURL('/home')
+  await page.goto('/more/administration')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Members & roles').click()
+  await button('Edit !demo19').click()
+  await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('executive')
+  await button('Review change').click()
+  await button('Confirm access change').click()
+  await expect(page.getByText('Changes saved.')).toBeVisible()
+  await button('Music').click()
+  await button('Edit Edit sample').click()
+  await page.getByLabel('Title', { exact: true }).fill('Updated sample')
+  await page.getByLabel('Published to active members').check()
+  await button('Save score').click()
+  await button('Edit Updated sample').click()
+  await page.getByLabel('Published to active members').uncheck()
+  await button('Save score').click()
+  await expect(button('Edit Updated sample')).toBeVisible()
+  for (const [tab, kind] of [['Music', 'score'], ['Rehearsals', 'rehearsal'], ['Events', 'event']] as const) {
+    await button(tab).click()
+    await button('New ' + kind).click()
+    await page.getByLabel('Title', { exact: true }).fill('Test ' + kind)
+    if (kind !== 'score') {
+      await page.getByLabel('Starts (WAT)').fill('2041-02-03T18:30')
+      await page.getByLabel('Venue').fill('Demo chapel')
+    }
+    if (kind !== 'score') await page.getByLabel('Published to active members').check()
+    await button('Save ' + kind).click()
+    await expect(page.getByText('Changes saved.')).toBeVisible()
+  }
+  await button('Audit trail').click()
+  for (const action of ['Music · draft', 'Music · published', 'Events · published', 'Rehearsals · published',
+    'Members & roles · active executive']) {
+    await expect(page.getByRole('heading', { name: action, exact: true }).first()).toBeVisible()
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await admin.status('active')
+  await expect(page).toHaveURL('/more')
+  await expect(button('Audit trail')).toHaveCount(0)
+})
