@@ -105,7 +105,13 @@ export function App() {
         </div>
       </header>
     </>}
-    <main id="content" className={entry ? "entry" : "wrap"} ref={main} tabIndex={-1}>
+    <main id="content" className={entry ? "entry" : "wrap"} ref={main} tabIndex={-1}
+      onFocus={event => {
+        const target = event.target
+        if (!entry && target !== event.currentTarget && target.matches(':focus-visible')) {
+          target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
+      }}>
       <ErrorBoundary key={pathname}>
         <Routes>
           <Route path={entryRoutes.welcome.path} element={<Welcome />} />
