@@ -93,3 +93,9 @@ Use the matching `eventDetails/{id}` document for optional plain-text `descripti
 Open **More → Announcements** or **All announcements** on Home. An active administrator can publish a title and message and pin one released announcement at the top of the first page. Pinning another replaces it. The announcement list reads the current board. Home continues to display the most recent announcement as of the last local dashboard refresh.
 
 For pre-COR-15 synthetic records, run `npm run announcements:release` with the local emulator running and no concurrent editing. This sets the release flag only for due, published notices without that flag. Rerun for legacy notices once due. It leaves explicitly held messages alone. A trusted writer must only set released to true once a notice is due. The board requires both published and released flags.
+
+## In-app notifications
+
+Open **More → Notifications** to review up to five recent announcements and the next five rehearsals and events per enabled category. Select a title to open its source and mark it read. The read status button toggles between read and unread. Use **Unread** to focus on new items and **Refresh notifications** to check for changes.
+
+Use **Preferences** to choose categories, then save. Preferences affect the notification centre only. Rescheduled dates appear unread again. The centre is a short list. Use the original pages for the full history. Push notifications remain disabled.

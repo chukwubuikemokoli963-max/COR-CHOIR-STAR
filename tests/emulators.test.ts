@@ -437,3 +437,29 @@ it('upgrades due legacy notices without releasing held or future messages', asyn
   await assertFails(getDoc(doc(db, 'announcements/held15')))
   await assertFails(getDoc(doc(db, 'announcements/later15')))
 })
+
+it('isolates notification settings and receipts even from other administrators', async () => {
+  await setAccess('reader16', 'member')
+  await setAccess('admin16', 'administrator')
+  const owner = applicant('reader16')
+  const path = 'notificationSettings/reader16'
+  const receipt = path + '/receipts/events:1000:event'
+  const preferences = { announcements: true, events: true, rehearsals: false }
+  const ref = doc(owner, path)
+  await assertSucceeds(setDoc(ref, preferences))
+  await assertSucceeds(getDoc(ref))
+  await assertFails(setDoc(ref, { ...preferences, push: true }))
+  await assertFails(setDoc(ref, { ...preferences, events: 'yes' }))
+  await assertSucceeds(setDoc(doc(owner, receipt), { read: true }))
+  await assertFails(setDoc(doc(owner, receipt), { read: true, title: 'extra' }))
+  await assertFails(setDoc(doc(owner, path + '/receipts/invalid'), { read: true }))
+  await assertSucceeds(getDocs(query(collection(owner, path + '/receipts'), limit(15))))
+  await assertFails(getDocs(query(collection(owner, path + '/receipts'), limit(16))))
+  await setAccess('reader16', 'member', 'suspended')
+  for (const client of [owner, applicant('admin16'), env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDoc(doc(client, path)))
+    await assertFails(setDoc(doc(client, path), preferences))
+    await assertFails(getDocs(query(collection(client, path + '/receipts'), limit(15))))
+    await assertFails(setDoc(doc(client, receipt), { read: false }))
+  }
+})

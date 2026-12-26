@@ -43,6 +43,7 @@ export const morePath = '/more'
 export const announcementsRoute = { path: morePath + '/announcements', label: 'Announcements' }
 export const announcementRoute = { path: announcementsRoute.path + '/:id', label: 'Announcement' }
 export const announcementLink = (id: string) => announcementsRoute.path + '/' + encodeURIComponent(id)
+export const notificationsRoute = { path: morePath + '/notifications', label: 'Notifications' }
 export const downloadsRoute = { path: morePath + '/downloads', label: 'Downloads' }
 export const profileRoute = { path: morePath + '/profile', label: 'My profile' }
 export const directoryRoute = { path: morePath + '/members', label: 'Members' }
@@ -66,5 +67,5 @@ export const routes = [
   ...(flags.rehearsals ? [rehearsalRoute] : []),
   ...(flags.events ? [eventRoute] : []),
   ...(flags.music ? [songRoute] : []),
-  ...(flags.more ? [directoryRoute, profileRoute, downloadsRoute, announcementsRoute, announcementRoute] : []),
+  ...(flags.more ? [directoryRoute, profileRoute, downloadsRoute, announcementsRoute, announcementRoute, notificationsRoute] : []),
 ]

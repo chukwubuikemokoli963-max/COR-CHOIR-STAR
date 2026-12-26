@@ -57,3 +57,9 @@ Only active accounts may retrieve a published event and its matching details. Un
 ## COR-15 announcements
 
 Only active members can read released announcements. Firestore requires both published and released flags and a maximum query limit of eleven. Server rules verify the timestamp on creation so list authorization does not depend on the client clock. The app grants publishing and pinning to active administrators. New messages must have a nonblank title and body, at most 120 and 4,000 characters respectively, and a publication time within the previous five minutes. The emulator clock must be accurate. Overwrites and deletion of announcements are denied. The pin may reference a released record or be cleared. Use synthetic messages only.
+
+## COR-16 private notification state
+
+The active owner alone can access notificationSettings/{uid} and its bounded receipts query. Even other administrators are denied. Preferences contain only three booleans. Each receipt holds a read flag. Source access still requires the publication and membership rules for that source. Read receipts cannot publish a message, change permissions or reveal another member’s activity.
+
+Push remains disabled because no trusted sending environment, token lifecycle or verified retry and recipient authorization process has been established. There are no browser notification permission requests or credentials in the client.

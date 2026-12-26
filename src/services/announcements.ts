@@ -5,11 +5,11 @@ import {
 import type { Announcement, AnnouncementCursor, AnnouncementService } from './contracts'
 import { validId } from './schedule'
 
-export async function recentAnnouncements(db: Firestore, after?: AnnouncementCursor) {
+export async function recentAnnouncements(db: Firestore, after?: AnnouncementCursor, size = 11) {
   const rows = await getDocsFromServer(query(collection(db, 'announcements'),
     where('published', '==', true), where('released', '==', true),
     orderBy('publishedAt', 'desc'), orderBy(documentId(), 'desc'),
-    ...(after ? [startAfter(after.publishedAt, after.id)] : []), limit(11)))
+    ...(after ? [startAfter(after.publishedAt, after.id)] : []), limit(size)))
   return rows.docs.map(row => ({
     id: row.id, title: row.get('title'), body: row.get('body'), publishedAt: row.get('publishedAt'),
   }))

@@ -80,6 +80,21 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/scores/$(id)).data.published == true;
       allow delete: if owner(uid) && active(uid);
     }
+    match /notificationSettings/{uid} {
+      allow get: if owner(uid) && active(uid);
+      allow create, update: if owner(uid) && active(uid)
+        && request.resource.data.keys().hasOnly(['announcements', 'rehearsals', 'events'])
+        && request.resource.data.announcements is bool
+        && request.resource.data.rehearsals is bool
+        && request.resource.data.events is bool;
+      match /receipts/{key} {
+        allow list: if owner(uid) && active(uid) && request.query.limit <= 15;
+        allow create, update: if owner(uid) && active(uid)
+          && key.matches('(announcements|rehearsals|events):[0-9]+:[^/]+')
+          && request.resource.data.keys().hasOnly(['read'])
+          && request.resource.data.read is bool;
+      }
+    }
     function released(notice) {
       return notice.published == true && notice.released == true;
     }
