@@ -130,4 +130,14 @@ Published event pages show the description, programme, venue and linked scores. 
 
 Local npm run check passed all 74 tests, including 13 unit, six public browser, 19 emulator and 36 signed-in phone and desktop checks. Also inspected a downloaded calendar file and verified the WAT and UTC times at phone and desktop widths.
 
-Only synthetic data was used. Exports do not sync or receive later cancellations. No live provisioning, billing or deployment. Awaiting approval before COR-15. COR-15 through COR-23 pending.
+Only synthetic data was used. Exports do not sync or receive later cancellations. No live provisioning, billing or deployment.
+
+## COR-15
+
+Implementation commit b28464e2c1eeab978711131c1fcbf946da3084c4 on feat/cor-15-announcements.
+
+Active members can browse released announcements, open a message and page through older posts. Only active administrators can publish or change the single pinned announcement. A local command upgrades due legacy notices.
+
+Local npm run check passed all 78 tests, including 21 emulator and 38 authenticated browser checks. The suite covers publication timing, pinning, administrator role loss, legacy upgrades and pagination.
+
+The release flag is verified at publication time. Production indexes remain unverified. Synthetic fixtures only. No billing, deployment or live provisioning. The owner also requested COR-16.
