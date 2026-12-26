@@ -1,6 +1,6 @@
 import { createContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, matchPath, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { ArrowRight, Bell, Download, Megaphone, Music, UserRound, Users } from 'lucide-react'
+import { Music } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
@@ -16,11 +16,12 @@ import { Rehearsals } from './Rehearsals'
 import { Downloads } from './Media'
 import { SongDetails } from './SongDetails'
 import { Library } from './Library'
+import { Administration, More, Settings } from './More'
 import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
-import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
+import { ChoirProfile, CreateAccount } from './Registration'
 import { Welcome } from './Welcome'
-import { announcementRoute, announcementsRoute, directoryRoute, downloadsRoute, entryRoutes, eventRoute, flags, homePath, morePath, navigation, notificationsRoute, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
+import { adminRoute, settingsRoute, announcementRoute, announcementsRoute, directoryRoute, downloadsRoute, entryRoutes, eventRoute, flags, homePath, morePath, navigation, notificationsRoute, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -124,6 +125,12 @@ export function App() {
               songs={services.songs} storage={services.storage} />} />}
           {flags.music && services.songs &&
             <Route path={songRoute.path} element={<SongDetails service={services.songs} storage={services.storage} />} />}
+          {flags.more && <>
+            <Route path={settingsRoute.path} element={<Settings services={services} />} />
+            <Route path={adminRoute.path} element={session === 'active-admin' && registration
+              ? <Administration services={services} registration={registration} />
+              : <Navigate replace to={morePath} />} />
+          </>}
           {flags.more && services.notifications &&
             <Route path={notificationsRoute.path} element={<Notifications service={services.notifications} />} />}
           {flags.more && services.announcements && <>
@@ -142,35 +149,9 @@ export function App() {
             } />}
           {navigation.map(item => {
             if (item.path === morePath) {
-              return <Route key={item.path} path={item.path} element={<>
-                <h1>{item.label}</h1>
-                <Link to={profileRoute.path} className="shortcut more-directory">
-                  <span className="symbol"><UserRound size={24} aria-hidden /></span>
-                  {profileRoute.label}
-                  <ArrowRight className="arrow" size={21} aria-hidden />
-                </Link>
-                <Link to={directoryRoute.path} className="shortcut more-directory">
-                  <span className="symbol"><Users size={24} aria-hidden /></span>
-                  {directoryRoute.label}
-                  <ArrowRight className="arrow" size={21} aria-hidden />
-                </Link>
-                {services.announcements && <Link to={announcementsRoute.path} className="shortcut more-directory">
-                  <span className="symbol"><Megaphone size={24} aria-hidden /></span>
-                  {announcementsRoute.label}
-                  <ArrowRight className="arrow" size={21} aria-hidden />
-                </Link>}
-                {services.notifications && <Link to={notificationsRoute.path} className="shortcut more-directory">
-                  <span className="symbol"><Bell size={24} aria-hidden /></span>
-                  {notificationsRoute.label}
-                  <ArrowRight className="arrow" size={21} aria-hidden />
-                </Link>}
-                {services.storage && <Link to={downloadsRoute.path} className="shortcut more-directory">
-                  <span className="symbol"><Download size={24} aria-hidden /></span>
-                  {downloadsRoute.label}
-                  <ArrowRight className="arrow" size={21} aria-hidden />
-                </Link>}
-                {session === 'active-admin' && registration && <ReviewQueue service={registration} />}
-              </>} />
+              return <Route key={item.path} path={item.path} element={
+                <More services={services} admin={session === 'active-admin'} />
+              } />
             }
             if (item.flag === "events" && services.events) {
               return <Route key={item.path} path={item.path} element={<Events service={services.events} />} />
