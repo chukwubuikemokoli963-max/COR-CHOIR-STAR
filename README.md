@@ -102,6 +102,12 @@ Use **Preferences** to choose categories, then save. Preferences affect the noti
 
 ## More menu
 
-Open **More** for choir updates, the member directory and personal tools. **Settings** links to profile editing, notification preferences and saved files. **Sign out** remains in the header.
+Open **More** for choir updates, the member directory and personal tools. **Settings** links to profile editing, notification preferences and saved files. On Settings, **Sign out** appears below the storage controls.
 
 Active administrators can open **More → Administration** to review membership requests, look up members or open the announcements board to publish and pin notices. Leaving Administration closes the membership queue.
+
+## Settings and privacy
+
+Under **More → Settings**, choose **My profile** or **Notification preferences** to edit your account. **List me in Members** publishes your name and voice part to active members. You and active administrators can also see your directory email. Uncheck the box to remove both directory records. Your application and private profile are retained.
+
+**Clear downloads** asks for confirmation before removing all saved practice files for this account on this device. You stay signed in and can download permitted files again. **Sign out** at the bottom of Settings also clears these files.

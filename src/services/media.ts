@@ -92,7 +92,6 @@ export function mediaService(auth: Auth, db: Firestore) {
     async clearPrivateCache() {
       const uid = verified ?? auth.currentUser?.uid
       generation++
-      verified = undefined
       if (uid && typeof caches !== 'undefined') await caches.delete(cacheName(uid))
     },
   }
@@ -100,6 +99,10 @@ export function mediaService(auth: Auth, db: Firestore) {
   return {
     storage,
     verify(uid: string) { verified = uid },
-    revoke() { void storage.clearPrivateCache().catch(() => console.warn('Unable to clear local downloads')) },
+    revoke() {
+      const purge = storage.clearPrivateCache()
+      verified = undefined
+      return purge
+    },
   }
 }

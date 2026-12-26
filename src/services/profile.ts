@@ -23,6 +23,24 @@ export function profileService(auth: Auth, db: Firestore): ProfileService {
         email: email ?? '', listed: !!listing?.exists(),
       }
     },
+    async setListed(listed) {
+      const { uid, email } = current()
+      const row = doc(db, 'directory', uid)
+      const contact = doc(db, 'directoryContacts', uid)
+      await runTransaction(db, async tx => {
+        if (!listed) {
+          tx.delete(row)
+          tx.delete(contact)
+          return
+        }
+        const profile = await tx.get(doc(db, 'profiles', uid))
+        const name = profile.get('name')
+        const voice = profile.get('voice')
+        if (!name || !voice || !email) throw new Error('Incomplete profile')
+        tx.set(row, { name, voice, key: name.toLowerCase() })
+        tx.set(contact, { email })
+      })
+    },
     async save({ name, voice, avatar }) {
       const { uid } = current()
       const row = doc(db, 'directory', uid)

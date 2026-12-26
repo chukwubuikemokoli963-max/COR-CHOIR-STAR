@@ -63,3 +63,9 @@ Only active members can read released announcements. Firestore requires both pub
 The active owner alone can access notificationSettings/{uid} and its bounded receipts query. Even other administrators are denied. Preferences contain only three booleans. Each receipt holds a read flag. Source access still requires the publication and membership rules for that source. Read receipts cannot publish a message, change permissions or reveal another member’s activity.
 
 Push remains disabled because no trusted sending environment, token lifecycle or verified retry and recipient authorization process has been established. There are no browser notification permission requests or credentials in the client.
+
+## COR-18 member privacy
+
+An active owner can grant or withdraw directory visibility after approval. Publishing requires a matching private profile and authenticated email. Firestore verifies the post-write pair and denies partial removal. The original application records the choice at registration only. The directory row is the current visibility state. No changes are made to other members or private profiles.
+
+Manual clearing invalidates pending saves and removes the current private cache while preserving media access. Revocation and sign-out additionally invalidate the verified session. These actions cannot retract copies saved outside the app or data already viewed by other users.

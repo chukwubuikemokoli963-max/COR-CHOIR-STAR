@@ -159,6 +159,11 @@ service cloud.firestore {
 
     // The directory can be queried without exposing application or contact data.
     match /directory/{uid} {
+      allow create: if owner(uid) && active(uid)
+        && listingMatches(request.resource.data, getAfter(/databases/$(database)/documents/profiles/$(uid)).data)
+        && getAfter(/databases/$(database)/documents/directoryContacts/$(uid)).data == {'email': request.auth.token.email};
+      allow delete: if owner(uid) && active(uid)
+        && !existsAfter(/databases/$(database)/documents/directoryContacts/$(uid));
       allow get: if owner(uid) && active(uid);
       allow update: if owner(uid) && active(uid)
         && listingMatches(request.resource.data, getAfter(/databases/$(database)/documents/profiles/$(uid)).data);
@@ -171,6 +176,10 @@ service cloud.firestore {
         };
     }
     match /directoryContacts/{uid} {
+      allow create: if owner(uid) && active(uid) && request.auth.token.email is string
+        && request.resource.data == {'email': request.auth.token.email}
+        && existsAfter(/databases/$(database)/documents/directory/$(uid));
+      allow delete: if owner(uid) && active(uid) && !existsAfter(/databases/$(database)/documents/directory/$(uid));
       allow get: if request.auth != null && (owner(uid) || administrator()) && active(uid);
       allow create: if publishing(uid)
         && request.resource.data == {'email': get(registrationPath(uid)).data.email};

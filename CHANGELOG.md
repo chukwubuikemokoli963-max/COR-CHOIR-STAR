@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-18 Add directory privacy and offline storage controls to Settings.
 - COR-17 Organize More and restrict membership review to Administration.
 - COR-16 Add private in-app notifications and category preferences.
 - COR-15 Add the announcement board and administrator publishing.

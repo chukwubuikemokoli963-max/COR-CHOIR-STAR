@@ -101,7 +101,7 @@ export function App() {
               </NavLink>
             )}
           </nav>
-          <SignOut auth={auth} />
+          {path !== settingsRoute.path && <SignOut auth={auth} />}
         </div>
       </header>
     </>}

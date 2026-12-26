@@ -160,4 +160,12 @@ More groups choir and personal tools. Settings links to existing profile, notifi
 
 Local npm run check passed all 85 tests, including 15 unit, six public browser, 22 emulator and 42 authenticated phone and desktop checks. Both calendar filter runs passed. Verified menu layouts at 320, 375 and 1200 pixels and rebuilt after adjusting the decorative notes. Vite still reports the large PDF viewer chunk.
 
-Synthetic data only. No billing, deployment or live provisioning. Awaiting approval before COR-18. COR-18 through COR-23 pending.
+Synthetic data only. No billing, deployment or live provisioning.
+
+## COR-18
+
+Implementation commit 3f71a680f5076689740e889dac2ba3352dd155a2 on feat/cor-18-settings.
+
+Settings connects profile and notification editing with directory consent, confirmed removal of private downloads and sign-out. Active members can opt in or remove the listing and contact together. Manual clearing leaves the session usable.
+
+Local lint and build passed alongside 15 unit, 23 emulator and 10 targeted phone and desktop tests covering access changes, storage, notifications and sign-out. Synthetic data only. No deployment or billing. The owner also requested COR-19.

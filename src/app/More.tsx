@@ -3,6 +3,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import type { RegistrationService, Services } from '../services/contracts'
+import { SettingsControls } from './SettingsControls'
 import { ReviewQueue } from './Registration'
 import {
   adminRoute, announcementsRoute, directoryRoute, downloadsRoute, morePath, notificationsRoute, profileRoute, settingsRoute,
@@ -61,6 +62,7 @@ export function Settings({ services }: MenuProps) {
         route={{ path: notificationsRoute.path + '?preferences=1', label: 'Notification preferences' }} />}
       {services.storage && <MenuItem route={downloadsRoute} icon={Download} detail="Manage files saved on this device" />}
     </div>
+    <SettingsControls services={services} />
   </div>
 }
 
