@@ -205,3 +205,7 @@ Document local setup, data changes and incident recovery in [handover](HANDOVER.
 ## COR-22 checkpoint
 
 Review 21 routes at two widths and fix keyboard focus hidden behind navigation. See [screen comparisons](COR-22.md). Physical-device checks and design sign-off remain pending.
+
+## COR-23 checkpoint
+
+Record the release hold and staged pilot conditions in [release assessment](COR-23.md). No deployment or pilot started. Protection, recovery, live service feasibility, device verification, quota checks and owner approval remain open.

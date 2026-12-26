@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-23 Record the release hold and staged pilot conditions in [release assessment](COR-23.md).
 - COR-22 Review 21 routes at two widths and fix keyboard focus hidden behind navigation.
 - COR-21 Document local setup, data changes and incident recovery in [handover](HANDOVER.md).
 - COR-21 (in progress) Stabilize recovery, favorites and event navigation, isolate emulator fixtures, invalidate late media reads, align media control names and document integration gates. See [audit](docs/COR-21.md).
