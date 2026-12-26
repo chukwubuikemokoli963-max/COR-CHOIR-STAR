@@ -16,7 +16,7 @@
     "test": "vitest run src",
     "test:e2e": "playwright test",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-cor-choir",
-    "test:rules": "firebase emulators:exec --only auth,firestore --project demo-cor-choir 'vitest run --testTimeout=20000 tests/emulators.test.ts && COR_AUTH_TESTS=true playwright test'",
+    "test:rules": "firebase emulators:exec --log-verbosity QUIET --only auth,firestore --project demo-cor-choir 'export COR_EPHEMERAL_TESTS=true && vitest run --testTimeout=20000 tests/emulators.test.ts && COR_AUTH_TESTS=true playwright test'",
     "check": "npm run lint && npm test && npm run build && npm run test:budget && npm run test:e2e && npm run test:rules",
     "test:load": "firebase emulators:exec --only firestore --project demo-cor-choir \"node scripts/simulate-load.mjs\"",
     "test:budget": "node scripts/check-budget.mjs"

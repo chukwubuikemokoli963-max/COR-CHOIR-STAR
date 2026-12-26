@@ -11,12 +11,17 @@ const authBase = 'http://127.0.0.1:9099'
 let env: RulesTestEnvironment
 
 test.beforeAll(async () => {
+  if (test.info().config.workers !== 1 || process.env.COR_EPHEMERAL_TESTS !== 'true') {
+    throw new Error('Use npm run test:rules with one worker per disposable emulator')
+  }
   if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080'
       || process.env.FIREBASE_AUTH_EMULATOR_HOST !== '127.0.0.1:9099') {
     throw new Error('Local emulators required')
   }
   env = await initializeTestEnvironment({ projectId })
 })
+// Only the throwaway demo project started by emulators:exec passes the above guards.
+test.beforeEach(async () => { await env.clearFirestore() })
 test.afterAll(async () => { await env?.cleanup() })
 
 async function fixture(request: APIRequestContext) {
@@ -102,15 +107,23 @@ test('validates fields, toggles visibility and requests a reset without revealin
   await page.getByLabel('Hide password').click()
   await expect(password).toHaveAttribute('type', 'password')
   await page.getByText('Forgot password?').click()
-  for (const address of [member.email, randomUUID() + '@example.test']) {
-    await email.fill(address)
+  const unknown = randomUUID() + '@example.test'
+  for (const address of [member.email, unknown]) {
+    await expect(page).toHaveURL('/reset-password')
+    await expect(page.getByRole('heading', { name: 'Reset password' })).toBeVisible()
+    const recipient = page.getByLabel('Email address')
+    await recipient.fill(address)
+    await expect(recipient).toHaveValue(address)
     await page.getByRole('button', { name: 'Send reset link' }).click()
     await expect(page.getByRole('status')).toContainText('If your email is registered')
     await page.reload()
   }
   const response = await request.get(authBase + '/emulator/v1/projects/' + projectId + '/oobCodes')
-  const { oobCodes } = await response.json()
-  expect(oobCodes.some((item: { email: string }) => item.email === member.email)).toBe(true)
+  expect(response.ok()).toBe(true)
+  const { oobCodes }: { oobCodes: { email: string; requestType: string }[] } = await response.json()
+  // Assert on counts only so the emulator's private reset URLs never enter failure output.
+  expect(oobCodes.filter(item => item.email === member.email && item.requestType === 'PASSWORD_RESET').length).toBe(1)
+  expect(oobCodes.filter(item => item.email === unknown).length).toBe(0)
 })
 
 test('simulated Google login without a status document cannot enter the shell', async ({ page }) => {
@@ -173,7 +186,9 @@ for (const action of ['Approve', 'Reject'] as const) {
       await row.getByRole('button', { name: 'Cancel' }).click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Awaiting approval')
       await row.getByRole('button', { name: action }).click()
-      await row.getByRole('button', { name: /Confirm/ }).click()
+      const confirm = row.getByRole('button', { name: action === 'Approve' ? 'Confirm approval' : 'Confirm rejection' })
+      await expect(confirm).toBeEnabled()
+      await confirm.click()
       await expect(row).toHaveCount(0)
       if (action === 'Approve') {
         await expect(page).toHaveURL('/home')
@@ -351,6 +366,7 @@ test('music pages, title and category filters, favorites and device status', asy
   await page.reload()
   const saved = page.getByRole('button', { name: 'Favorites', exact: true })
   await saved.click()
+  await expect(saved).toHaveAttribute('aria-pressed', 'true')
   await expect(rows).toHaveCount(1)
   await expect(favorite).toHaveAttribute('aria-pressed', 'true')
   await favorite.click()
@@ -361,6 +377,7 @@ test('music pages, title and category filters, favorites and device status', asy
   const second = page.getByRole('button', { name: 'Favorite Evening Bells' })
   await second.click()
   await expect(second).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('list', { name: 'Scores' })).toHaveAttribute('aria-busy', 'false')
   await env.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'scores/score-0'), { published: false }, { merge: true })
   })
@@ -394,6 +411,7 @@ async function songFixture() {
       published: true, scoreId: 'score-0', key: 'autumn light', title: 'Autumn Light',
       composer: 'Test Choir 0', category: 'Anthem',
     })
+    batch.set(doc(db, 'scores/hidden'), { published: false, title: 'A draft' })
     batch.set(doc(db, 'songDetails/score-0'), {
       voicing: 'SATB', arranger: 'Demo arranger', lyrics: 'Sample first line\nSample second line',
       materials: ['PDF', 'Alto', 'Reference'],
@@ -650,6 +668,9 @@ test('events filter by period, type and Lagos month before paging', async ({ pag
   await expect(page.getByText('No events match these filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page).toHaveURL('/events?period=Past')
+  await expect(type).toHaveValue('')
+  await expect(month).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0)
   await type.selectOption('Concert')
   await expect(page).toHaveURL('/events?period=Past&type=Concert')
   await month.fill('1999-06')
@@ -716,6 +737,7 @@ test('publishes a notice, pins it once and pages through released announcements'
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore()
     const batch = writeBatch(db)
+    batch.set(doc(db, 'announcements/draft15'), { published: false, released: false, title: 'Private draft' })
     for (let i = 0; i < 12; i++) {
       batch.set(doc(db, 'announcements', 'item15-' + i), {
         title: 'Update ' + i, body: 'Please check the schedule.', published: true, released: true, publishedAt: 1700000000000,
@@ -951,6 +973,11 @@ test('keyboard navigation and automated accessibility checks on core screens', a
   test.setTimeout(150000)
   const account = await fixture(request)
   await account.status('active', 'administrator')
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'announcements/accessible'), {
+      published: true, released: true, title: 'Choir news', body: 'Rehearsal', publishedAt: Date.now(),
+    })
+  })
   const issues: string[] = []
   async function scan() {
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -978,6 +1005,7 @@ test('keyboard navigation and automated accessibility checks on core screens', a
   await scan()
   await page.getByRole('link', { name: /Notification preferences/ }).click()
   await expect(page.getByRole('checkbox', { name: 'Events' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Unread · Mark read · Choir news/ })).toBeVisible()
   await scan()
   await page.goto('/more/administration')
   await page.getByRole('button', { name: 'Events', exact: true }).click()

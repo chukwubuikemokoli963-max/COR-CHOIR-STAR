@@ -4,6 +4,11 @@ const localAuth = process.env.COR_AUTH_TESTS === 'true'
 const baseURL = localAuth ? 'http://127.0.0.1:5173' : 'http://127.0.0.1:4173'
 
 export default defineConfig({
+  // Both viewports use one disposable local Auth/Firestore project per invocation.
+  // Keep one writer per emulator. Jobs with independent emulator processes may run in parallel.
+  workers: localAuth ? 1 : 2,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
   testDir: 'tests',
   expect: { timeout: 10000 },
   testMatch: localAuth ? '**/*.auth.spec.ts' : '**/*.spec.ts',

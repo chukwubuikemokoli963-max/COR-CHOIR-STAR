@@ -57,7 +57,7 @@ export function Library({ service }: { service: LibraryService }) {
   }, [filter, history, service, saving, page])
 
   async function toggle(score: Score) {
-    if (!page) return
+    if (!page || saving) return
     setFailed(false)
     setSaving(true)
     try {
@@ -76,10 +76,10 @@ export function Library({ service }: { service: LibraryService }) {
   return <section className="library">
     <h1 ref={title} tabIndex={-1}>Music library</h1>
     <div className="collections" role="group" aria-label="Collection">
-      <button aria-pressed={!favorites} onClick={() => favorites && move([], initial)}>
+      <button disabled={saving} aria-pressed={!favorites} onClick={() => favorites && move([], initial)}>
         <LibraryBig size={18} aria-hidden /> All scores
       </button>
-      <button aria-pressed={favorites} onClick={() => !favorites && move([], 'favorites')}>
+      <button disabled={saving} aria-pressed={favorites} onClick={() => !favorites && move([], 'favorites')}>
         <Heart size={17} aria-hidden /> Favorites
       </button>
     </div>
@@ -96,7 +96,7 @@ export function Library({ service }: { service: LibraryService }) {
     {page === undefined ? <p role="status">Loading scores…</p>
       : page === null ? <p role="alert">Could not load scores. <button onClick={() => move([...history])}>Retry</button></p>
       : <>
-        {page.scores.length ? <ul aria-label="Scores">
+        {page.scores.length ? <ul aria-label="Scores" aria-busy={saving}>
           {page.scores.map(score => <ScoreRow key={score.id} score={score} disabled={saving} save={() => toggle(score)} />)}
         </ul> : <div className="empty-scores">
           <Music2 size={32} aria-hidden />

@@ -1,7 +1,7 @@
 import { logChange } from '../src/services/audit'
 import { releaseLegacyAnnouncements } from '../scripts/release-announcements'
 import { refreshDashboard } from '../scripts/refresh-dashboard'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { getAuth, signInAnonymously } from 'firebase/auth'
@@ -10,12 +10,14 @@ import type { Identity } from '../src/services/contracts'
 
 let env: RulesTestEnvironment
 beforeAll(async () => {
-  if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080'
+  if (process.env.COR_EPHEMERAL_TESTS !== 'true'
+      || process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080'
       || process.env.FIREBASE_AUTH_EMULATOR_HOST !== '127.0.0.1:9099') {
     throw new Error('Run npm run test:rules with local emulators only')
   }
   env = await initializeTestEnvironment({ projectId: 'demo-cor-choir' })
 })
+beforeEach(async () => { await env.clearFirestore() })
 afterAll(async () => { await env?.cleanup() })
 
 it('keeps the synthetic auth session in the emulator and signs out', async () => {
@@ -159,6 +161,10 @@ it('publishes only opted-in, approved names and keeps email separate', async () 
 })
 
 it('blocks guests and inactive users from listing members or reading contact details', async () => {
+  await setAccess('listed', 'member')
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'directoryContacts/listed'), { email: 'listed@example.test' })
+  })
   const guest = env.unauthenticatedContext().firestore()
   await assertFails(getDocs(query(collection(guest, 'directory'), limit(1))))
   for (const status of ['pending', 'suspended', 'deactivated']) {
@@ -477,6 +483,7 @@ it('isolates notification settings and receipts even from other administrators',
 })
 
 it('requires active owners to publish and withdraw both directory records together', async () => {
+  await setAccess('reader', 'member')
   await setAccess('privacy', 'member')
   const db = applicant('privacy')
   const listing = doc(db, 'directory/privacy')
@@ -535,6 +542,9 @@ it('requires a fresh, accurate and immutable audit record for each admin write',
 it('allows only active administrators to manage other reviewed users and removes both public projections', async () => {
   await setAccess('access19', 'administrator')
   await setAccess('managed19', 'member')
+  await apply('first')
+  await apply('declined')
+  await review('access19', 'declined', 'rejected')
   await env.withSecurityRulesDisabled(async ctx => {
     const db = ctx.firestore()
     await setDoc(doc(db, 'directory/managed19'), { name: 'Managed', voice: 'Alto', key: 'managed' })
@@ -571,6 +581,7 @@ it('allows only active administrators to manage other reviewed users and removes
 it.each(['events', 'rehearsals'])('validates %s metadata and rejects unauthorized or mismatched audit writes', async area => {
   const id = 'check20'
   const owner = 'editor20'
+  await setAccess('reader', 'member')
   await setAccess(owner, 'administrator')
   await setAccess('suspended20', 'administrator', 'suspended')
   const editor = applicant(owner)

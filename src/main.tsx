@@ -10,7 +10,8 @@ import './ui/styles.css'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <BrowserRouter><App /></BrowserRouter>
+      {/* Commit route and filter changes with the triggering input, before the next interaction. */}
+    <BrowserRouter useTransitions={false}><App /></BrowserRouter>
     </ErrorBoundary>
   </StrictMode>,
 )
