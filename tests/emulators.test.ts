@@ -567,3 +567,33 @@ it('allows only active administrators to manage other reviewed users and removes
   await setAccess('access19', 'administrator', 'suspended')
   await assertFails(change('access19', 'managed19', 'active', 'member'))
 })
+
+it.each(['events', 'rehearsals'])('validates %s metadata and rejects unauthorized or mismatched audit writes', async area => {
+  const id = 'check20'
+  const owner = 'editor20'
+  await setAccess(owner, 'administrator')
+  await setAccess('suspended20', 'administrator', 'suspended')
+  const editor = applicant(owner)
+  const member = applicant('reader')
+  const target = doc(editor, area, id)
+  const draft = { title: 'Service', startsAt: 1800000000000, venue: 'Chapel', published: false,
+    ...(area === 'events' ? { type: 'Service' } : {}) }
+  function save(actor: string, fields = {}, auditTarget = id) {
+    const db = applicant(actor)
+    const batch = writeBatch(db)
+    const ref = doc(db, area, id)
+    const auditId = logChange(ref.firestore, batch, actor, area, auditTarget, 'draft')
+    return batch.set(ref, { ...draft, ...fields, auditId }, { merge: true }).commit()
+  }
+  for (const actor of ['reader', 'suspended20']) await assertFails(save(actor))
+  await assertFails(save(owner, {}, 'other'))
+  for (const fields of [{ startsAt: -1 }, { title: ' ' }, { venue: '' }, { type: 'Invalid' }, { privateNotes: 'x' }]) {
+    await assertFails(save(owner, fields))
+  }
+  await assertSucceeds(save(owner))
+  await assertSucceeds(getDoc(target))
+  await assertFails(getDoc(doc(member, area, id)))
+  await assertFails(getDocs(query(collection(member, area), limit(1))))
+  await assertFails(getDocs(query(collection(editor, area), limit(11))))
+  await assertFails(deleteDoc(target))
+})

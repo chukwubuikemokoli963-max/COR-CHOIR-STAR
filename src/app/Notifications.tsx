@@ -93,7 +93,7 @@ function Centre({ inbox, service, refresh }: { inbox: Inbox; service: Notificati
               <time dateTime={new Date(item.time).toISOString()}>{date.format(item.time)} WAT</time>
             </Link>
             <button disabled={busy} onClick={() => void mark(item)}
-              aria-label={(item.read ? 'Mark unread' : 'Mark read') + ' · ' + item.title}>
+              aria-label={(item.read ? 'Read · Mark unread' : 'Unread · Mark read') + ' · ' + item.title}>
               {item.read ? <Check size={17} aria-hidden /> : <Circle fill="currentColor" size={10} aria-hidden />}
               {item.read ? 'Read' : 'Unread'}
             </button>
