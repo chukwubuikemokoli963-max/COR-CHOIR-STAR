@@ -1,7 +1,4 @@
 .registration .privacy + .privacy { margin-top: 16px; }
-.more-directory {
-  max-width: 440px; margin: 22px 0 30px; padding: 16px 20px;
-}
 .directory { max-width: 760px; margin: auto; }
 .directory .up, .directory button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;

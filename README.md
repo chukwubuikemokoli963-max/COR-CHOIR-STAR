@@ -26,7 +26,7 @@ For a local walkthrough, use the two emulator commands above. Open `/sign-in`, c
 
 Run `npm run test:rules` with the manual emulators stopped for the full synthetic sign-in tests. The suite creates throwaway accounts and trusted status fixtures, checks password recovery and Google popup handling, and uses separate browser sessions to test registration, duplicate protection, approval, rejection and suspension. It starts and stops its own emulators and Vite server. No test account or privileged writer ships in the app.
 
-An active administrator sees **More → Membership requests**. The queue shows up to 20 pending applications and refills after each decision. Check the applicant against the roster, then choose **Approve** or **Reject** and confirm. The automated tests seed a synthetic administrator in the emulator only. There is no public administrator signup or automatic first-user promotion.
+An active administrator sees **More → Administration → Membership requests**. The queue shows up to 20 pending applications and refills after each decision. Check the applicant against the roster, then choose **Approve** or **Reject** and confirm. The automated tests seed a synthetic administrator in the emulator only. There is no public administrator signup or automatic first-user promotion.
 
 Read [AGENTS.md](AGENTS.md), the [command registry](docs/PROMPT_REGISTRY.md), [specification](docs/SPECIFICATION.md), [free-tier policy](docs/FREE_TIER_POLICY.md) and [development status](docs/DEVELOPMENT_STATUS.md) before starting another stage.
 
@@ -99,3 +99,9 @@ For pre-COR-15 synthetic records, run `npm run announcements:release` with the l
 Open **More → Notifications** to review up to five recent announcements and the next five rehearsals and events per enabled category. Select a title to open its source and mark it read. The read status button toggles between read and unread. Use **Unread** to focus on new items and **Refresh notifications** to check for changes.
 
 Use **Preferences** to choose categories, then save. Preferences affect the notification centre only. Rescheduled dates appear unread again. The centre is a short list. Use the original pages for the full history. Push notifications remain disabled.
+
+## More menu
+
+Open **More** for choir updates, the member directory and personal tools. **Settings** links to profile editing, notification preferences and saved files. **Sign out** remains in the header.
+
+Active administrators can open **More → Administration** to review membership requests, look up members or open the announcements board to publish and pin notices. Leaving Administration closes the membership queue.

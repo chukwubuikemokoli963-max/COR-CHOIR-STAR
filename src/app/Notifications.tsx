@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Bell, CalendarDays, Check, Circle, Megaphone, MicVocal, RefreshCw, SlidersHorizontal } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { topics, type Inbox, type InboxItem, type NotificationService } from '../services/contracts'
 import { Resource } from '../ui/Resource'
 import { announcementLink, eventLink, morePath, rehearsalLink } from './registry'
@@ -16,7 +16,11 @@ const date = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 
 function Centre({ inbox, service, refresh }: { inbox: Inbox; service: NotificationService; refresh: () => void }) {
   const [items, setItems] = useState(inbox.items)
   const [preferences, setPreferences] = useState(inbox.preferences)
-  const [editing, toggle] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const editing = params.get('preferences') === '1'
+  function toggle(open: boolean) {
+    setParams(open ? { preferences: '1' } : {}, { replace: true })
+  }
   const [onlyUnread, filter] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -28,6 +32,7 @@ function Centre({ inbox, service, refresh }: { inbox: Inbox; service: Notificati
     setError('')
     try {
       await service.savePreferences(preferences)
+      toggle(false)
       refresh()
     } catch {
       setError('Could not save preferences. Try again.')

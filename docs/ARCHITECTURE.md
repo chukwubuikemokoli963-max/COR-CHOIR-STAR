@@ -64,3 +64,9 @@ The existing announcements collection retains millisecond publication times and 
 The in-app centre reads the active member’s preference document and queries each enabled source directly, with a five-item limit. The announcement query ignores pin order to avoid a second copy. The schedule queries use upcoming publication-filtered dates. No global message copies, polling, new listeners or push tokens are needed. Opening or refreshing rebuilds the list. Each source type and document ID has one current row. Receipt IDs also include the publication or start time. This keeps reads stable across title changes and resets them on rescheduling.
 
 The adapter joins up to fifteen IDs against the member’s receipts in a single query. With all sources enabled, one open returns up to 31 documents plus rule lookups, minimum query charges and possible index reads. A hundred opens could return 3,100 documents. Measure actual use in a future pilot, including storage retention for older receipts. Each read toggle or preferences save writes one document.
+
+## More menu
+
+The route registry includes `/more/settings` and `/more/administration`. Opening More or Settings renders links from the available services without loading member records, an inbox count or pending applications. The notification preferences link opens `/more/notifications?preferences=1`. Saving or closing the panel removes the query parameter.
+
+The administration route mounts the review queue only for an active administrator with a registration service. Role loss unmounts the queue, detaches its listener and redirects an active member to More. Inactive accounts follow the shared session redirects. Firestore rules independently enforce access to registrations, contacts and announcement changes. These links reuse existing operations and grant no new permissions.
