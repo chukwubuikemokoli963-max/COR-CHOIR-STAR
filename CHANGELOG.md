@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-17 Organize More and restrict membership review to Administration.
 - COR-16 Add private in-app notifications and category preferences.
 - COR-15 Add the announcement board and administrator publishing.
 - COR-14 Add event programmes, linked repertoire and calendar export.

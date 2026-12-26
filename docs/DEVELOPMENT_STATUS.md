@@ -151,3 +151,13 @@ More → Notifications shows up to five items per enabled category. Members can 
 Local checks covered 15 unit tests, six public browser tests, 22 emulator tests and 40 authenticated browser tests. The first run passed 82 of 83. The calendar test now waits for each filter change before paging and passed four repeat runs across phone and desktop. Lint and type checking passed again.
 
 Push remains disabled pending trusted sender verification. The centre refreshes on demand. Synthetic data only. No live provisioning, billing or deployment. The owner also requested COR-17.
+
+## COR-17
+
+Implementation commit e3792c1a2aa3fe71e5dfbec8718355d17681a5fe on feat/cor-17-more.
+
+More groups choir and personal tools. Settings links to existing profile, notification preferences and download controls. Active administrators now open More → Administration to review requests. Opening More alone no longer subscribes to applicant details. Losing the administrator role closes the queue.
+
+Local npm run check passed all 85 tests, including 15 unit, six public browser, 22 emulator and 42 authenticated phone and desktop checks. Both calendar filter runs passed. Verified menu layouts at 320, 375 and 1200 pixels and rebuilt after adjusting the decorative notes. Vite still reports the large PDF viewer chunk.
+
+Synthetic data only. No billing, deployment or live provisioning. Awaiting approval before COR-18. COR-18 through COR-23 pending.
