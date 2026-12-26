@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- Add a local Firebase Hosting rehearsal for public routes, asset delivery and response headers.
 - COR-23 Record the release hold and staged pilot conditions in [release assessment](docs/COR-23.md).
 - COR-22 Review 21 routes at two widths and fix keyboard focus hidden behind navigation.
 - COR-21 Document local setup, data changes and incident recovery in [handover](docs/HANDOVER.md).

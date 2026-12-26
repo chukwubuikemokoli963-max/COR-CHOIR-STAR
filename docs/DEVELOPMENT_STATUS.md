@@ -209,3 +209,7 @@ Review 21 routes at two widths and fix keyboard focus hidden behind navigation. 
 ## COR-23 checkpoint
 
 Record the release hold and staged pilot conditions in [release assessment](COR-23.md). No deployment or pilot started. Protection, recovery, live service feasibility, device verification, quota checks and owner approval remain open.
+
+## Firebase deployment preparation
+
+The owner authorized a new free Spark project named `handelchoral`. Authentication blocked creation before availability could be determined. Hosting can be rehearsed independently using [local instructions](DEPLOYMENT.md). No live project, release or billing change was confirmed. The COR-23 technical and review gates remain open.
