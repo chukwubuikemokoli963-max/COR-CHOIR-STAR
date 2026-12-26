@@ -47,9 +47,17 @@ export interface StorageService {
   remove(file: PracticeFile): Promise<void>
   clearPrivateCache(): Promise<void>
 }
+export const topics = ['announcements', 'rehearsals', 'events'] as const
+export type Topic = typeof topics[number]
+export type Preferences = Record<Topic, boolean>
+export type Update = { sourceId: string; topic: Topic; title: string; time: number }
+export type InboxItem = Update & { id: string; read: boolean }
+export type Inbox = { preferences: Preferences; items: InboxItem[] }
 export interface NotificationService {
+  load(): Promise<Inbox>
   unreadCount(): Promise<number>
-  markRead(id: string): Promise<void>
+  markRead(id: string, read?: boolean): Promise<void>
+  savePreferences(value: Preferences): Promise<void>
 }
 
 export interface Services {
