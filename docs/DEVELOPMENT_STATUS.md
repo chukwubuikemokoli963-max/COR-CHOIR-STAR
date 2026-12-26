@@ -197,3 +197,7 @@ The owner suspended feature work and requested an audit and remediation of COR-0
 GitHub Actions passed [c42cedc](https://github.com/chukwubuikemokoli963-max/COR-CHOIR-STAR/actions/runs/51939270756) and [57de2d6](https://github.com/chukwubuikemokoli963-max/COR-CHOIR-STAR/actions/runs/51940245526). These are separate revisions. Require repeat success on the final candidate and follow the [Definition of Done](DEFINITION_OF_DONE.md). Applying branch protection was blocked by GitHub HTTP 403 on both supported API paths. The [proposed ruleset](COR-21-ruleset.json) is pending administrative application and verification. An independent reviewer and owner approval are required.
 
 No merge, deployment, billing or live member access. The broader registry handover, COR-22 and COR-23 remain pending.
+
+## COR-21 checkpoint
+
+Document local setup, data changes and incident recovery in [handover](HANDOVER.md). Both final Actions attempts on 3d7df48 passed 100 tests. Protection, independent review and owner approval remain open.

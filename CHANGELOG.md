@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- COR-21 Document local setup, data changes and incident recovery in [handover](HANDOVER.md).
 - COR-21 (in progress) Stabilize recovery, favorites and event navigation, isolate emulator fixtures, invalidate late media reads, align media control names and document integration gates. See [audit](docs/COR-21.md).
 - COR-20 Test security, accessibility, offline access and capacity.
 - COR-19 Add audited administration for members and choir content.
