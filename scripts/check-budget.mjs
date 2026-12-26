@@ -30,3 +30,18 @@ const monthlyBytes = (600 * shellBytes) + (600 * 50000 * 30)
 const dailyColdBytes = 600 * shellBytes * 30
 assert.ok(monthlyBytes < 10_000_000_000 * .8, 'Review expected monthly hosting transfer')
 console.log(JSON.stringify({ shellBytes, baseline, doubled, monthlyBytes, dailyColdBytes }))
+
+const scenarios = [500, 600, 1000].map(active => ({
+  active,
+  typical: daily(active),
+  heavy: daily(active, 80),
+  warmMonthBytes: active * (shellBytes + 50000 * 30),
+  coldMonthBytes: active * shellBytes * 30,
+}))
+assert.deepEqual(scenarios[0].typical, { totalReads: 22000, writes: 2500, review: false })
+assert.deepEqual(scenarios[2].typical, { totalReads: 42000, writes: 4500, review: true })
+assert.deepEqual(scenarios.map(scenario => scenario.heavy.totalReads), [42000, 50000, 82000])
+console.table(scenarios.map(({ active, typical, heavy, warmMonthBytes, coldMonthBytes }) => ({
+  active, reads: typical.totalReads, writes: typical.writes, review: typical.review,
+  heavyReads: heavy.totalReads, warmMonthBytes, coldMonthBytes,
+})))

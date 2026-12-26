@@ -56,7 +56,7 @@ function FileActions({ file, storage, saved, remove }: {
   return <div className="file-row">
     <div className="material">
       <strong>{saved ? file.title + ' · ' : ''}{name}</strong>
-      <button disabled={busy} aria-expanded={!!blob} aria-label={(blob ? 'Close ' : 'Open ') + name}
+      <button disabled={busy} aria-expanded={!!blob} aria-label={(blob ? 'Close ' : pdf ? 'View ' : 'Listen to ') + name}
         onClick={() => blob ? setBlob(undefined) : void act('open')}>{blob ? 'Close' : pdf ? 'View' : 'Listen'}</button>
       <button disabled={busy} aria-label={(saved ? 'Remove ' : 'Download ') + name}
         onClick={() => void act(saved ? 'remove' : 'save')}>

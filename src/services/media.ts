@@ -32,11 +32,16 @@ export function mediaService(auth: Auth, db: Firestore) {
     if (!verified || verified !== auth.currentUser?.uid) throw new Error('Access unavailable')
     return cacheName(verified)
   }
+  function assertCurrent(name: string, ticket: number) {
+    if (ticket !== generation || session() !== name) throw new Error('Access changed')
+  }
   async function fetchMaterial(file: PracticeFile, download: boolean) {
     const owner = session()
+    const ticket = generation
     path(file)
     const record = await getDocFromServer(doc(db, 'scores', file.id, 'materials', file.kind))
-    if (!record.exists() || session() !== owner) throw new Error('Unavailable')
+    assertCurrent(owner, ticket)
+    if (!record.exists()) throw new Error('Unavailable')
     if (download && record.get('offlineAllowed') !== true) throw new Error('view-only')
     const type = record.get('contentType')
     const bytes = record.get('bytes')
@@ -55,20 +60,25 @@ export function mediaService(auth: Auth, db: Firestore) {
       if (estimate?.quota !== undefined && estimate.usage !== undefined && blob.size > estimate.quota - estimate.usage) {
         throw new DOMException('Storage full', 'QuotaExceededError')
       }
-      if (ticket !== generation || name !== session()) throw new Error('Signed out')
+      assertCurrent(name, ticket)
       const cache = await caches.open(name)
-      if (ticket !== generation || name !== session()) return
+      assertCurrent(name, ticket)
       await cache.put(path(file), new Response(blob, {
         headers: { 'X-Choir-File': encodeURIComponent(JSON.stringify(file)) },
       }))
       // The cache may have been detached by sign-out while a write was pending.
       if (ticket !== generation) await cache.delete(path(file))
+      assertCurrent(name, ticket)
     },
     async list() {
       const name = session()
-      if (!(await caches.has(name))) return []
+      const ticket = generation
+      const exists = await caches.has(name)
+      assertCurrent(name, ticket)
+      if (!exists) return []
       const cache = await caches.open(name)
       const records = await cache.matchAll()
+      assertCurrent(name, ticket)
       return records.flatMap(record => {
         const header = record.headers.get('X-Choir-File')
         if (!header) return []
@@ -81,9 +91,12 @@ export function mediaService(auth: Auth, db: Firestore) {
       const name = session()
       // When connected, honor withdrawals and updated download permissions.
       if (navigator.onLine) return fetchMaterial(file, true)
+      const ticket = generation
       const hit = await caches.match(path(file), { cacheName: name })
       if (!hit || session() !== name) throw new Error('Missing file')
-      return hit.blob()
+      const blob = await hit.blob()
+      assertCurrent(name, ticket)
+      return blob
     },
     async remove(file) {
       const cache = await caches.open(session())
@@ -98,7 +111,12 @@ export function mediaService(auth: Auth, db: Firestore) {
 
   return {
     storage,
-    verify(uid: string) { verified = uid },
+    verify(uid: string) {
+      if (auth.currentUser?.uid === uid) verified = uid
+    },
+    accountChanged(uid?: string) {
+      if (verified && verified !== uid) return this.revoke()
+    },
     revoke() {
       const purge = storage.clearPrivateCache()
       verified = undefined

@@ -57,6 +57,8 @@ export function createEmulatorServices(): Services {
       },
       observe(listener) {
         return onAuthStateChanged(auth, user => {
+          // An external sign-out or replacement must also invalidate the prior cache.
+          void media.accountChanged(user?.uid)?.catch(() => console.warn('Unable to clear local downloads'))
           listener(user && { uid: user.uid, emailVerified: user.emailVerified })
         }, () => listener(null))
       },
@@ -90,6 +92,7 @@ export function createEmulatorServices(): Services {
       observeAccess(uid, listener) {
         const ref = doc(db, 'accountStatus', uid)
         return onSnapshot(ref, { includeMetadataChanges: true }, snapshot => {
+          if (auth.currentUser?.uid !== uid) return
           // Wait for the server before transitioning from the application form.
           if (snapshot.metadata.hasPendingWrites) return
           if (snapshot.metadata.fromCache) {
@@ -117,7 +120,11 @@ export function createEmulatorServices(): Services {
             default:
               listener('unavailable')
           }
-        }, () => { revoke(); listener('unavailable') })
+        }, () => {
+          if (auth.currentUser?.uid !== uid) return
+          revoke()
+          listener('unavailable')
+        })
       },
     },
   }
