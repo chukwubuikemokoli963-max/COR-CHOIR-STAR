@@ -1,3 +1,4 @@
+import { releaseLegacyAnnouncements } from '../scripts/release-announcements'
 import { refreshDashboard } from '../scripts/refresh-dashboard'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
@@ -384,4 +385,55 @@ it('keeps event descriptions and programme private when unpublished or access is
   await assertFails(getDocs(query(collection(db, 'eventDetails'), limit(1))))
   await setAccess('viewer14', 'member', 'suspended')
   await assertFails(getDoc(doc(db, 'eventDetails/posted14')))
+})
+
+it('limits released announcements to active members and publishing and pins to administrators', async () => {
+  await setAccess('poster15', 'administrator')
+  await setAccess('reader15', 'member')
+  const admin = applicant('poster15')
+  const reader = applicant('reader15')
+  const notice = { title: 'Meeting update', body: 'First line\nSecond line', released: true, publishedAt: Date.now(), published: true }
+  const ref = doc(admin, 'announcements/published15')
+  await assertSucceeds(setDoc(ref, notice))
+  await assertFails(setDoc(ref, { ...notice, title: 'Overwrite' }))
+  await assertFails(setDoc(doc(admin, 'announcements/early15'), { ...notice, publishedAt: Date.now() + 86400000 }))
+  await assertFails(setDoc(doc(admin, 'announcements/bad15'), { ...notice, body: '   ' }))
+  await assertFails(setDoc(doc(reader, 'announcements/other15'), notice))
+  await assertFails(setDoc(doc(reader, 'announcementBoard/pin'), { id: 'published15' }))
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    await setDoc(doc(db, 'announcements/draft15'), { ...notice, published: false })
+    await setDoc(doc(db, 'announcements/future15'), { ...notice, released: false, publishedAt: Date.now() + 86400000 })
+  })
+  for (const id of ['draft15', 'future15']) {
+    await assertFails(getDoc(doc(reader, 'announcements', id)))
+    await assertFails(setDoc(doc(admin, 'announcementBoard/pin'), { id }))
+  }
+  await assertSucceeds(setDoc(doc(admin, 'announcementBoard/pin'), { id: 'published15' }))
+  const feed = collection(reader, 'announcements')
+  const published = where('published', '==', true)
+  const released = where('released', '==', true)
+  await assertSucceeds(getDocs(query(feed, published, released, limit(11))))
+  await assertFails(getDocs(query(feed, published, released, limit(12))))
+  await assertFails(getDocs(query(feed, published, limit(10))))
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'announcements/published15')))
+  await setAccess('poster15', 'administrator', 'suspended')
+  await assertFails(setDoc(doc(admin, 'announcementBoard/pin'), { id: null }))
+  await assertFails(getDoc(ref))
+})
+
+it('upgrades due legacy notices without releasing held or future messages', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore()
+    const entry = { published: true, publishedAt: Date.now(), title: 'Legacy', body: 'Notice' }
+    await setDoc(doc(db, 'announcements/legacy15'), entry)
+    await setDoc(doc(db, 'announcements/held15'), { ...entry, released: false })
+    await setDoc(doc(db, 'announcements/later15'), { ...entry, publishedAt: Date.now() + 3600000 })
+  })
+  await releaseLegacyAnnouncements()
+  await setAccess('legacyReader', 'member')
+  const db = applicant('legacyReader')
+  await assertSucceeds(getDoc(doc(db, 'announcements/legacy15')))
+  await assertFails(getDoc(doc(db, 'announcements/held15')))
+  await assertFails(getDoc(doc(db, 'announcements/later15')))
 })

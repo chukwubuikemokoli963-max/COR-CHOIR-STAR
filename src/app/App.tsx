@@ -1,11 +1,12 @@
 import { createContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, matchPath, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { ArrowRight, Download, Music, UserRound, Users } from 'lucide-react'
+import { ArrowRight, Download, Megaphone, Music, UserRound, Users } from 'lucide-react'
 import { createServices } from '../services/auth'
 import type { Services } from '../services/contracts'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { AccountStatus, Credentials, SignOut } from './Account'
 import { observeSession, redirectFor, type Session } from './session'
+import { Announcements, AnnouncementDetails } from './Announcements'
 import { Home } from './Home'
 import { EventDetails } from './EventDetails'
 import { Events } from './Events'
@@ -18,7 +19,7 @@ import { MyProfile } from './MyProfile'
 import { Directory } from './Directory'
 import { ChoirProfile, CreateAccount, ReviewQueue } from './Registration'
 import { Welcome } from './Welcome'
-import { directoryRoute, downloadsRoute, entryRoutes, eventRoute, flags, homePath, morePath, navigation, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
+import { announcementRoute, announcementsRoute, directoryRoute, downloadsRoute, entryRoutes, eventRoute, flags, homePath, morePath, navigation, profileRoute, rehearsalRoute, routes, songRoute, type ChoirModule } from './registry'
 
 export const ServiceContext = createContext<Services | null>(null)
 
@@ -122,6 +123,12 @@ export function App() {
               songs={services.songs} storage={services.storage} />} />}
           {flags.music && services.songs &&
             <Route path={songRoute.path} element={<SongDetails service={services.songs} storage={services.storage} />} />}
+          {flags.more && services.announcements && <>
+            <Route path={announcementsRoute.path} element={<Announcements
+              service={services.announcements} admin={session === 'active-admin'} />} />
+            <Route path={announcementRoute.path} element={<AnnouncementDetails
+              service={services.announcements} admin={session === 'active-admin'} />} />
+          </>}
           {flags.more && services.storage &&
             <Route path={downloadsRoute.path} element={<Downloads storage={services.storage} />} />}
           {flags.more && services.profile &&
@@ -144,6 +151,11 @@ export function App() {
                   {directoryRoute.label}
                   <ArrowRight className="arrow" size={21} aria-hidden />
                 </Link>
+                {services.announcements && <Link to={announcementsRoute.path} className="shortcut more-directory">
+                  <span className="symbol"><Megaphone size={24} aria-hidden /></span>
+                  {announcementsRoute.label}
+                  <ArrowRight className="arrow" size={21} aria-hidden />
+                </Link>}
                 {services.storage && <Link to={downloadsRoute.path} className="shortcut more-directory">
                   <span className="symbol"><Download size={24} aria-hidden /></span>
                   {downloadsRoute.label}

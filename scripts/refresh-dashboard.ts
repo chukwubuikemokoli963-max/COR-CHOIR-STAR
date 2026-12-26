@@ -31,7 +31,7 @@ export async function refreshDashboard() {
         activeMembers: members.data().count, scores: scores.data().count, upcomingEvents: events.data().count,
         refreshedAt: now,
         rehearsal: next ? { title: next.get('title'), venue: next.get('venue'), startsAt: next.get('startsAt') } : null,
-        announcement: notice ? { title: notice.get('title'), body: notice.get('body') } : null,
+        announcement: notice && notice.get('released') !== false ? { title: notice.get('title'), body: notice.get('body') } : null,
         scripture: scripture.exists() ? { reference: scripture.get('reference'), verse: scripture.get('verse') } : null,
       }
       await setDoc(doc(db, 'dashboard/home'), summary)

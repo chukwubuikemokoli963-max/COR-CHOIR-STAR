@@ -87,3 +87,9 @@ Open an event title to see the description, programme and repertoire. The event'
 Use the matching `eventDetails/{id}` document for optional plain-text `description`, ordered `programme` and `scoreIds`. Programme entries may be plain titles or objects with a title and optional UTC epoch millisecond startsAt. Include optional endsAt on the parent event for a known finish. If scoreIds is absent, the app uses the event's recorded performedScoreIds. Planning a song alone never adds a performance to its history.
 
 **Export calendar file (.ics)** downloads a private event for import in a calendar app. The file includes the event title, start, optional finish, venue and description. Keep it private. The file is a snapshot and does not receive subsequent changes or cancellation notices.
+
+## Announcements
+
+Open **More → Announcements** or **All announcements** on Home. An active administrator can publish a title and message and pin one released announcement at the top of the first page. Pinning another replaces it. The announcement list reads the current board. Home continues to display the most recent announcement as of the last local dashboard refresh.
+
+For pre-COR-15 synthetic records, run `npm run announcements:release` with the local emulator running and no concurrent editing. This sets the release flag only for due, published notices without that flag. Rerun for legacy notices once due. It leaves explicitly held messages alone. A trusted writer must only set released to true once a notice is due. The board requires both published and released flags.

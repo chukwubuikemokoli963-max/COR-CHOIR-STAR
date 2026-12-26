@@ -54,3 +54,7 @@ Published event queries combine an optional type equality with a start-time rang
 The Events route fetches one published event and its optional matching details document. Missing optional fields have empty states. Rehearsals and events share the lookup of up to ten published scores at a time, preserving the supplied order. Only performedScoreIds drives song performance history.
 
 The client builds a UTF-8 iCalendar file with a stable UID derived from the event ID, UTC timestamps, CRLF separators, escaped text and lines folded at 75 octets. Calendar export omits DTEND when a later finish is unavailable. The export link uses a temporary blob URL revoked on unmount. No calendar provider, third-party API or background job is involved.
+
+## Announcements
+
+The existing announcements collection retains millisecond publication times and adds a release flag and composite index. A separate optional announcementBoard/pin document references a single announcement ID, so no pin fields are needed on old messages. The first page shows the pin separately. The chronological cursor uses publication time and document ID. Eleven rows allow for nine regular items, a possible duplicate of the pin and lookahead. Later pages also skip the pinned ID. Each page reads the pin pointer. An older pin can require one extra detail read on page one. The board does not start a listener.
