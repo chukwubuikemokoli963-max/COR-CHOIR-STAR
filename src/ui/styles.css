@@ -73,7 +73,10 @@ h2 { margin: clamp(32px, 4vw, 54px) 0 22px; }
 .notice h1 { margin: 18px 0; font-size: 3rem; }
 .notice p { color: var(--muted); }
 .notice a { display: inline-block; border-radius: 12px; background: var(--burgundy); color: white; padding: 14px 24px; }
+/* Keep keyboard focus rings clear of the viewport edge and fixed navigation. */
+main.wrap :focus-visible { scroll-margin-block: 8px; }
 @media (max-width: 900px) {
+  main.wrap :focus-visible { scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .bar { min-height: 70px; justify-content: center; }
   .brand { font-size: 1.5rem; }
   nav {

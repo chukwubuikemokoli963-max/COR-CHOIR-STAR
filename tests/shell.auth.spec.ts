@@ -312,6 +312,19 @@ test('home displays the rehearsal, published totals, notice, scripture and short
   await expect(page.getByRole('link', { name: /Active members/ })).toContainText('513')
   await expect(page.getByRole('link', { name: /Upcoming events/ })).toContainText('4')
   await expect(page.getByRole('link', { name: /Scores/ })).toContainText('125')
+  const links = page.locator('main a')
+  await links.first().focus()
+  for (let index = 0; index < await links.count(); index++) {
+    if (index) await page.keyboard.press('Tab')
+    const link = links.nth(index)
+    await expect(link).toBeFocused()
+    const overlap = await link.evaluate(element => {
+      const nav = document.querySelector('nav')!
+      const edge = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : innerHeight
+      return element.getBoundingClientRect().bottom - edge
+    })
+    expect(overlap, 'Focused dashboard link should clear navigation').toBeLessThanOrEqual(0)
+  }
   await page.getByRole('link', { name: /Next rehearsal/ }).click()
   await expect(page).toHaveURL('/rehearsals')
 })

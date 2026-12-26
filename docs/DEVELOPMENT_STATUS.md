@@ -201,3 +201,7 @@ No merge, deployment, billing or live member access. The broader registry handov
 ## COR-21 checkpoint
 
 Document local setup, data changes and incident recovery in [handover](HANDOVER.md). Both final Actions attempts on 3d7df48 passed 100 tests. Protection, independent review and owner approval remain open.
+
+## COR-22 checkpoint
+
+Review 21 routes at two widths and fix keyboard focus hidden behind navigation. See [screen comparisons](COR-22.md). Physical-device checks and design sign-off remain pending.
