@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ArrowUpRight, BookOpen, CalendarDays, MapPin, Megaphone, Music2, Users } from 'lucide-react'
 import type { Dashboard, DashboardService } from '../services/contracts'
 import { Resource } from '../ui/Resource'
-import { directoryRoute, navigation, profileRoute } from './registry'
+import { announcementsRoute, flags, directoryRoute, navigation, profileRoute } from './registry'
 import './home.css'
 
 const formatDate = new Intl.DateTimeFormat('en-NG', {
@@ -52,6 +52,7 @@ function Overview({ data }: { data: Dashboard | null }) {
         <h2><Megaphone size={20} aria-hidden />Announcement</h2>
         {notice && <strong>{notice.title}</strong>}
         <p>{notice?.body ?? 'No announcement has been posted.'}</p>
+        {flags.more && <Link className="board-link" to={announcementsRoute.path}>All announcements <ArrowUpRight size={16} aria-hidden /></Link>}
       </section>
       <section>
         <h2><BookOpen size={20} aria-hidden />Scripture</h2>

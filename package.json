@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "dashboard:refresh": "node scripts/refresh-dashboard.ts",
+    "announcements:release": "node scripts/release-announcements.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",

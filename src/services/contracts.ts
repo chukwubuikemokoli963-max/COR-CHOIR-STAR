@@ -63,6 +63,7 @@ export interface Services {
   songs?: SongService
   rehearsals?: RehearsalService
   events?: EventService
+  announcements?: AnnouncementService
   storage?: StorageService
   notifications?: NotificationService
 }
@@ -154,4 +155,15 @@ export interface EventService {
   page(filter: EventFilter, now: number, after?: EventCursor): Promise<{
     items: ChoirEvent[]; next?: EventCursor
   }>
+}
+
+export type AnnouncementCursor = { id: string; publishedAt: number }
+export type Announcement = AnnouncementCursor & { title: string; body: string }
+export interface AnnouncementService {
+  page(after?: AnnouncementCursor): Promise<{
+    items: Announcement[]; next?: AnnouncementCursor; pinned?: Announcement
+  }>
+  load(id: string): Promise<{ item: Announcement; pinned: boolean }>
+  publish(title: string, body: string): Promise<string>
+  pin(id: string | null): Promise<void>
 }

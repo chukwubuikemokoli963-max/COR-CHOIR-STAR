@@ -53,3 +53,7 @@ Active accounts may read an individual published rehearsal and the matching `reh
 ## COR-14 event plans and exports
 
 Only active accounts may retrieve a published event and its matching details. Unpublishing the event blocks new reads of the details. Collection scans of eventDetails and client writes remain denied. Calendar text is escaped before serialization. Programme entries, file references, private media, membership identifiers and credentials are excluded. A downloaded calendar file belongs to the member and survives sign-out. Revoking membership cannot recall an exported file.
+
+## COR-15 announcements
+
+Only active members can read released announcements. Firestore requires both published and released flags and a maximum query limit of eleven. Server rules verify the timestamp on creation so list authorization does not depend on the client clock. The app grants publishing and pinning to active administrators. New messages must have a nonblank title and body, at most 120 and 4,000 characters respectively, and a publication time within the previous five minutes. The emulator clock must be accurate. Overwrites and deletion of announcements are denied. The pin may reference a released record or be cleared. Use synthetic messages only.

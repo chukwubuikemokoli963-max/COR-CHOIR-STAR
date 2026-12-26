@@ -80,6 +80,32 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/scores/$(id)).data.published == true;
       allow delete: if owner(uid) && active(uid);
     }
+    function released(notice) {
+      return notice.published == true && notice.released == true;
+    }
+    function validAnnouncement() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['title', 'body', 'published', 'publishedAt', 'released'])
+        && data.title is string && data.title.size() <= 120 && data.title.matches('.*\\S.*')
+        && data.body is string && data.body.size() <= 4000 && data.body.matches('(?s).*\\S.*')
+        && data.publishedAt is int && data.publishedAt >= request.time.toMillis() - 300000
+        && data.publishedAt <= request.time.toMillis() && released(data);
+    }
+    match /announcements/{id} {
+      allow get: if request.auth != null && active(request.auth.uid) && released(resource.data);
+      allow list: if request.auth != null && active(request.auth.uid)
+        && request.query.limit <= 11 && resource.data.published == true
+        && resource.data.released == true;
+      allow create: if request.auth != null && administrator() && validAnnouncement();
+    }
+    match /announcementBoard/pin {
+      allow get: if request.auth != null && active(request.auth.uid);
+      allow create, update: if request.auth != null && administrator()
+        && request.resource.data.keys().hasOnly(['id'])
+        && (request.resource.data.id == null ||
+          (request.resource.data.id is string && request.resource.data.id.matches('[^/]+')
+            && released(get(/databases/$(database)/documents/announcements/$(request.resource.data.id)).data)));
+    }
     match /dashboard/home {
       allow get: if request.auth != null && active(request.auth.uid);
     }
