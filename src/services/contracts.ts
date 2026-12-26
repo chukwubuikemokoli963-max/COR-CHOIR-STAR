@@ -85,6 +85,7 @@ export type ProfileFields = {
 export type Profile = ProfileFields & { role: Role; status: AccountStatus; email: string; listed: boolean }
 export interface ProfileService {
   load(): Promise<Profile>
+  setListed(listed: boolean): Promise<void>
   save(fields: ProfileFields): Promise<void>
 }
 

@@ -463,3 +463,26 @@ it('isolates notification settings and receipts even from other administrators',
     await assertFails(setDoc(doc(client, receipt), { read: false }))
   }
 })
+
+it('requires active owners to publish and withdraw both directory records together', async () => {
+  await setAccess('privacy', 'member')
+  const db = applicant('privacy')
+  const listing = doc(db, 'directory/privacy')
+  const contact = doc(db, 'directoryContacts/privacy')
+  const row = { name: 'Demo', key: 'demo', voice: 'Bass' }
+  const email = 'privacy@example.test'
+  await setDoc(doc(db, 'profiles/privacy'), { name: row.name, voice: row.voice, avatar: 'Notes' })
+  await assertFails(setDoc(listing, row))
+  const publish = (address: string, name = row.name) =>
+    writeBatch(db).set(listing, { ...row, name }).set(contact, { email: address }).commit()
+  await assertFails(publish('wrong@example.test'))
+  await assertFails(publish(email, 'Different'))
+  await assertSucceeds(publish(email))
+  await assertFails(deleteDoc(contact))
+  await assertFails(deleteDoc(listing))
+  await assertFails(deleteDoc(doc(applicant('reader'), 'directory/privacy')))
+  await assertSucceeds(writeBatch(db).delete(listing).delete(contact).commit())
+  expect((await getDoc(contact)).exists()).toBe(false)
+  await setAccess('privacy', 'member', 'suspended')
+  await assertFails(publish(email))
+})

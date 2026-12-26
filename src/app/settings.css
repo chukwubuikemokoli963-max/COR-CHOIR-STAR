@@ -1,0 +1,8 @@
+.setting { padding: 24px 4px; border-bottom: 1px solid var(--border); }
+.setting h2 { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 1.7rem; color: var(--maroon); }
+.setting p { margin: 8px 0; font-size: .93rem; line-height: 1.5; color: var(--muted); }
+.setting p[role=alert] { color: var(--burgundy); }
+.setting label { display: flex; align-items: center; min-height: 44px; gap: 12px; font-weight: 600; cursor: pointer; }
+.setting input { accent-color: var(--burgundy); width: 20px; height: 20px; margin: 0; }
+.setting input:focus-visible { outline: 3px solid var(--burgundy); outline-offset: 3px; }
+.setting .sign-out { margin: 4px 0 0; border: 1px solid var(--burgundy); border-radius: 12px; padding: 10px 18px; }

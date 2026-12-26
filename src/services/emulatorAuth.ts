@@ -31,6 +31,7 @@ export function createEmulatorServices(): Services {
   const db = getFirestore(app)
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const media = mediaService(auth, db)
+  const revoke = () => { void media.revoke().catch(() => console.warn('Unable to clear local downloads')) }
   services = {
     storage: media.storage,
     registration: registrationService(auth, db),
@@ -75,7 +76,7 @@ export function createEmulatorServices(): Services {
       },
       async signOut() {
         try {
-          await media.storage.clearPrivateCache()
+          await media.revoke()
         } catch {
           if (typeof window !== 'undefined') window.alert('Could not erase downloads. Clear site data on this device.')
         } finally {
@@ -94,7 +95,7 @@ export function createEmulatorServices(): Services {
             return
           }
           if (snapshot.get('status') === 'active') media.verify(uid)
-          else media.revoke()
+          else revoke()
           if (!snapshot.exists()) {
             listener('unregistered')
             return
@@ -114,7 +115,7 @@ export function createEmulatorServices(): Services {
             default:
               listener('unavailable')
           }
-        }, () => { media.revoke(); listener('unavailable') })
+        }, () => { revoke(); listener('unavailable') })
       },
     },
   }
